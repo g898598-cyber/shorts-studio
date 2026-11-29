@@ -826,6 +826,26 @@ select#voiceSys{
   border-radius:11px;padding:11px 12px;font-size:13px;font-family:inherit;font-weight:600;outline:none;
 }
 select#voiceSys:focus{border-color:rgba(63,240,207,.6);box-shadow:0 0 0 3px rgba(63,240,207,.12)}
+/* 말소리 · BGM 패널 */
+select#bgmSel{
+  width:100%;background:rgba(4,8,18,.7);border:1px solid var(--line-strong);color:var(--txt);
+  border-radius:11px;padding:10px 11px;font-size:12.5px;font-family:inherit;font-weight:650;outline:none;
+}
+select#bgmSel:focus{border-color:rgba(63,240,207,.6);box-shadow:0 0 0 3px rgba(63,240,207,.12)}
+.audio-voice{font-size:12px;font-weight:700;color:#c9d9f5;line-height:1.4;word-break:keep-all}
+.audio-meter{
+  position:relative;height:28px;margin-top:12px;border-radius:10px;overflow:hidden;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);display:flex;align-items:center;
+}
+.audio-meter i{
+  position:absolute;left:0;top:0;bottom:0;width:0%;
+  background:linear-gradient(90deg,var(--neon),var(--neon-2));opacity:.5;transition:width .07s linear;
+}
+.audio-meter b{position:relative;font-size:10.5px;font-weight:700;color:var(--muted);padding-left:11px;letter-spacing:.02em}
+.audio-meter.on b{color:#eaf4ff}
+.audio-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.audio-btns .btn{flex:1 1 auto}
+.audio-btns .btn:disabled{opacity:.45;cursor:not-allowed}
 .voice-sample{
   font-size:13.5px;line-height:1.65;font-weight:650;color:#e4ecff;
   border-left:3px solid var(--neon);padding:4px 0 4px 12px;margin:2px 0 0;word-break:keep-all;

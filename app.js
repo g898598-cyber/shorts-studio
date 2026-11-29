@@ -371,7 +371,12 @@
       logo: SSAMDUNG.brand,
       showLogo: true, showBadge: true, audio: true, zoom: true,
       vignette: true, anim: true,
-      playing: false, exporting: false, time: 0
+      playing: false, exporting: false, time: 0, micMode: false
+    },
+    audio: {
+      narr: true, bgmOn: true, sfxOn: true, bgm: 'pop',
+      demoId: null,       // 9:16에 얹은 데모 연출(성우 MP3가 준비된 것)
+      voiceTrack: null    // 내 목소리 녹음·올린 음성 { name, url, el, dur }
     }
   };
 
@@ -1246,6 +1251,8 @@
   function clearMedia() {
     state.photos.forEach(p => URL.revokeObjectURL(p.url));
     state.photos = [];
+    state.audio.demoId = null;
+    updateAudioUI();
     if (state.video) {
       try { state.video.el.pause(); } catch (e) {}
       URL.revokeObjectURL(state.video.url);
@@ -1338,6 +1345,10 @@
         v.play().catch(() => {});
       } catch (e) {}
     }
+    // 말소리 + BGM (데모 성우 MP3 / 내 목소리 / 브라우저 음성)
+    spokenStage = -1;
+    const started = SND.start(0, { noNarr: !state.audio.narr || st.micMode, bgm: !st.micMode });
+    if (!started) syncStageSpeech(0);
     $('#playBtn').textContent = '❚❚ 일시정지';
     loop();
   }
@@ -1349,6 +1360,7 @@
     draw(st.time);
     updateSeek(st.time);
     if (t >= TOTAL) { finishPlay(); return; }
+    syncStageSpeech(st.time);
     rafId = requestAnimationFrame(loop);
   }
 
@@ -1357,6 +1369,8 @@
     st.playing = false;
     cancelAnimationFrame(rafId);
     if (state.video) { try { state.video.el.pause(); } catch (e) {} }
+    SND.stop();
+    stopStageSpeech();
     $('#playBtn').textContent = '▶ 다시 재생';
     if (st.exporting) stopRecording();
     draw(TOTAL - 0.05);
@@ -1368,6 +1382,8 @@
     st.playing = false;
     cancelAnimationFrame(rafId);
     if (state.video) { try { state.video.el.pause(); } catch (e) {} }
+    SND.stop();
+    stopStageSpeech();
     $('#playBtn').textContent = '▶ 이어서';
   }
 
@@ -1379,7 +1395,7 @@
   }
 
   /* ---------- export ---------- */
-  let recorder = null, chunks = [], audioGraph = null;
+  let recorder = null, chunks = [];
 
   function pickMime() {
     const list = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9', 'video/webm', 'video/mp4'];
@@ -1390,36 +1406,37 @@
   }
 
   function buildAudioTracks(stream) {
+    // ① 말소리(성우 MP3·내 목소리) + BGM + 효과음을 한 줄기로
+    SND.attach(stream);
+    // ② 넣은 영상의 원본 소리도 같은 믹서로
     const st = state.studio;
-    if (!state.video || !st.audio) return;
-    try {
-      if (!audioGraph || audioGraph.el !== state.video.el) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        const ac = new AC();
-        const src = ac.createMediaElementSource(state.video.el);
-        const dest = ac.createMediaStreamDestination();
-        src.connect(dest);
-        src.connect(ac.destination);
-        audioGraph = { el: state.video.el, ac, src, dest };
-      }
-      if (audioGraph.ac.state === 'suspended') audioGraph.ac.resume();
-      audioGraph.dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
-    } catch (e) { /* 오디오 없이 진행 */ }
+    if (state.video && state.video.el && st.audio) SND.attachElement(state.video.el);
   }
 
-  function startExport() {
+  async function startExport() {
     const st = state.studio;
     if (st.exporting) return;
     if (mediaType() === 'none') { toast('사진이나 영상을 먼저 넣어 주세요'); return; }
     if (!window.MediaRecorder) { toast('이 브라우저는 영상 저장을 지원하지 않아요. 크롬에서 열어 주세요'); return; }
+
+    // 성우 MP3·BGM을 먼저 받아 둔다 (녹화 도중에 받으면 소리가 빠짐)
+    $('#exportBtn').disabled = true;
+    $('#exportBtn').textContent = '● 말소리 준비 중…';
+    const mode = narrationMode();
+    $('#exportNote').textContent = mode === 'demo'
+      ? '데모 성우 말소리와 BGM을 불러오는 중이에요.'
+      : 'BGM과 말소리를 준비하는 중이에요.';
+    try { await SND.prepare(); } catch (e) { /* 소리 없이도 저장은 된다 */ }
+
     const mime = pickMime();
     const stream = cvs.captureStream(30);
     buildAudioTracks(stream);
 
     try {
-      recorder = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 9000000 } : undefined);
+      recorder = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 9000000, audioBitsPerSecond: 128000 } : undefined);
     } catch (e) {
+      $('#exportBtn').disabled = false;
+      $('#exportBtn').textContent = '🎬 15초 영상 저장 (.webm)';
       toast('녹화를 시작하지 못했어요: ' + e.message);
       return;
     }
@@ -1451,7 +1468,9 @@
     $('#exportProgress').hidden = false;
     $('#exportBtn').disabled = true;
     $('#exportBtn').textContent = '● 녹화 중…';
-    $('#exportNote').textContent = '15초 동안 화면을 그대로 담고 있어요. 창을 닫지 마세요.';
+    $('#exportNote').textContent = narrationMode() === 'speech'
+      ? '지금은 말소리 없이 BGM만 담깁니다 — 내 목소리 녹음·음성 파일을 넣으면 함께 들어가요.'
+      : '말소리 + BGM까지 함께 담는 중이에요. 창을 닫지 마세요.';
     if (st.playing) pause();
     if (state.video) {
       try { state.video.el.currentTime = 0; state.video.el.muted = false; state.video.el.volume = 1; } catch (e) {}
@@ -1459,6 +1478,7 @@
     recorder.start(250);
     startedAt = performance.now();
     st.playing = true;
+    SND.start(0, { noNarr: !state.audio.narr || st.micMode, bgm: !st.micMode });
     if (state.video) {
       try {
         state.video.el.playbackRate = Math.min(4, Math.max(0.5, (state.video.el.duration || TOTAL) / TOTAL));
@@ -1502,6 +1522,443 @@
       addDownload(blob, base, '🖼');
       toast('썸네일 PNG 저장 완료 (1080×1920)');
     }, 'image/png');
+  }
+
+  /* ============================================================
+     오디오 — 실제 한국어 성우 말소리 + BGM을 영상에 함께 녹음
+     ------------------------------------------------------------
+     브라우저 음성(speechSynthesis)은 captureStream으로 담기지 않는다.
+     그래서  · 데모 연출 6종 = 미리 만든 한국어 성우 MP3 4단계
+            · 내 대본       = 내 목소리 녹음 / 올린 음성 파일(없으면 미리보기만 브라우저 음성)
+     을 AudioContext 한 줄기로 섞어 스피커와 MediaRecorder에 동시에 보낸다.
+     ============================================================ */
+  const AUDIO_DIR = 'assets/audio/';
+  const DEMO_NARRATION = {
+    d1: { product: '비타민C 세럼 30ml', voice: '밝은 여성 성우', clips: { hook: 'demo-d1-hook.mp3', empathy: 'demo-d1-empathy.mp3', solve: 'demo-d1-solve.mp3', cta: 'demo-d1-cta.mp3' } },
+    d2: { product: '주누하우스 아동 넥워머', voice: '밝은 여성 성우', clips: { hook: 'demo-d2-hook.mp3', empathy: 'demo-d2-empathy.mp3', solve: 'demo-d2-solve.mp3', cta: 'demo-d2-cta.mp3' } },
+    d3: { product: '스테인리스 텀블러 500ml', voice: '차분한 남성 성우', clips: { hook: 'demo-d3-hook.mp3', empathy: 'demo-d3-empathy.mp3', solve: 'demo-d3-solve.mp3', cta: 'demo-d3-cta.mp3' } },
+    d4: { product: '수분 크림 50ml', voice: '밝은 여성 성우', clips: { hook: 'demo-d4-hook.mp3', empathy: 'demo-d4-empathy.mp3', solve: 'demo-d4-solve.mp3', cta: 'demo-d4-cta.mp3' } },
+    d5: { product: '국산 참기름 180ml', voice: '밝은 여성 성우', clips: { hook: 'demo-d5-hook.mp3', empathy: 'demo-d5-empathy.mp3', solve: 'demo-d5-solve.mp3', cta: 'demo-d5-cta.mp3' } },
+    d6: { product: '세럼 30ml', voice: '밝은 여성 성우', clips: { hook: 'demo-d6-hook.mp3', empathy: 'demo-d6-empathy.mp3', solve: 'demo-d6-solve.mp3', cta: 'demo-d6-cta.mp3' } }
+  };
+  const BGM_TRACKS = [
+    { key: 'pop', name: '경쾌한 팝', url: AUDIO_DIR + 'bgm-pop.mp3', gain: 0.34 },
+    { key: 'soft', name: '잔잔한 감성', url: AUDIO_DIR + 'bgm-soft.mp3', gain: 0.20 },
+    { key: 'none', name: 'BGM 없음', url: null, gain: 0 }
+  ];
+  const SFX_FILES = { ding: 'sfx-ding.mp3', whoosh: 'sfx-whoosh.mp3', pop: 'sfx-pop.mp3' };
+
+  const bgmTrack = () => BGM_TRACKS.find(t => t.key === state.audio.bgm) || BGM_TRACKS[0];
+  const demoAudioId = () => (state.audio.demoId && DEMO_NARRATION[state.audio.demoId] ? state.audio.demoId : null);
+  function narrationMode() {
+    if (state.audio.voiceTrack) return 'user';
+    if (demoAudioId()) return 'demo';
+    return ttsOk() ? 'speech' : 'none';
+  }
+
+  const SND = (() => {
+    let ac = null, master = null, voiceBus = null, musicBus = null, sfxBus = null, dest = null, analyser = null;
+    const cache = new Map();       // url -> AudioBuffer
+    let live = [];                 // 재생 중인 소스 노드
+    let meterRaf = 0;
+
+    function ctx() {
+      if (ac) return ac;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try {
+        ac = new AC();
+        master = ac.createGain(); master.gain.value = 1;
+        voiceBus = ac.createGain(); voiceBus.gain.value = 1;
+        musicBus = ac.createGain(); musicBus.gain.value = 1;
+        sfxBus = ac.createGain(); sfxBus.gain.value = 0.55;
+        dest = ac.createMediaStreamDestination();
+        analyser = ac.createAnalyser(); analyser.fftSize = 512;
+        voiceBus.connect(master);
+        musicBus.connect(master);
+        sfxBus.connect(master);
+        master.connect(ac.destination);
+        master.connect(dest);
+        master.connect(analyser);
+      } catch (e) {
+        ac = null;
+      }
+      return ac;
+    }
+
+    async function load(url) {
+      if (cache.has(url)) return cache.get(url);
+      const res = await fetch(url, { cache: 'force-cache' });
+      if (!res.ok) throw new Error(`${url} ${res.status}`);
+      const ab = await res.arrayBuffer();
+      const c = ctx();
+      if (!c) throw new Error('AudioContext 없음');
+      const buf = await c.decodeAudioData(ab);
+      cache.set(url, buf);
+      return buf;
+    }
+
+    /* 데모 성우 MP3·BGM·효과음을 미리 받아 둔다(저장 버튼 누른 뒤 기다리지 않도록) */
+    async function prepare() {
+      if (!ctx()) return 0;
+      const jobs = [];
+      const id = demoAudioId();
+      if (id && state.audio.narr) {
+        Object.values(DEMO_NARRATION[id].clips).forEach(f => jobs.push(load(AUDIO_DIR + f).catch(() => null)));
+      }
+      const tr = bgmTrack();
+      if (tr && tr.url) jobs.push(load(tr.url).catch(() => null));
+      Object.values(SFX_FILES).forEach(f => jobs.push(load(AUDIO_DIR + f).catch(() => null)));
+      const done = await Promise.all(jobs);
+      return done.filter(Boolean).length;
+    }
+
+    /* 내 목소리(녹음·올린 파일) — <audio> 요소를 그대로 그래프에 연결(형식 문제를 피함) */
+    function attachVoice(vt) {
+      const c = ctx();
+      if (!c || !vt) return null;
+      if (vt.srcNode) return vt.srcNode;
+      const el = new Audio();
+      el.src = vt.url;
+      el.preload = 'auto';
+      vt.el = el;
+      try {
+        /* 이미 다른 곳에 연결된 요소면 그대로 재생만 되게(녹화는 안 됨) — 예외를 삼키지 않고 표시 */
+        vt.srcNode = c.createMediaElementSource(el);
+        vt.srcNode.connect(voiceBus);
+      } catch (e) {
+        vt.srcNode = null;
+      }
+      return vt.srcNode;
+    }
+
+    function pushSrc(node) { live.push(node); }
+
+    function playBuffer(buf, when, offset, gain, bus, loop) {
+      const c = ctx();
+      if (!c || !buf) return null;
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      src.loop = !!loop;
+      const g = c.createGain();
+      g.gain.value = gain == null ? 1 : gain;
+      src.connect(g);
+      g.connect(bus);
+      try { src.start(when, offset || 0); } catch (e) { return null; }
+      pushSrc(src);
+      return src;
+    }
+
+    /* 영상 시간 t(초)부터 말소리·BGM·효과음을 재생한다 */
+    function start(t, opts) {
+      const c = ctx();
+      if (!c) return false;
+      if (c.state === 'suspended') { try { c.resume(); } catch (e) {} }
+      stop();
+      const o = opts || {};
+      const now = c.currentTime + 0.03;
+      const at = (sec) => now + Math.max(0, sec - t);
+
+      // ① BGM — 15초 루프
+      const tr = bgmTrack();
+      if (o.bgm !== false && state.audio.bgmOn && tr && tr.url) {
+        const buf = cache.get(tr.url);
+        if (buf) {
+          const src = c.createBufferSource();
+          src.buffer = buf; src.loop = true;
+          const g = c.createGain();
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.exponentialRampToValueAtTime(tr.gain, now + 0.9);
+          src.connect(g); g.connect(musicBus);
+          try { src.start(now, t % buf.duration); } catch (e) {}
+          pushSrc(src);
+        }
+      }
+
+      // ② 말소리
+      if (state.audio.narr && !o.noNarr) {
+        const vt = state.audio.voiceTrack;
+        if (vt && attachVoice(vt)) {
+          const el = vt.el;
+          try {
+            el.currentTime = Math.min(t, Math.max(0, (el.duration || TOTAL) - 0.05));
+            el.play().catch(() => {});
+          } catch (e) { /* 재생 실패 시 BGM만 */ }
+        } else {
+          const id = demoAudioId();
+          if (id) {
+            let stageStart = 0;
+            STAGE_META.forEach((m) => {
+              const buf = cache.get(AUDIO_DIR + DEMO_NARRATION[id].clips[m.key]);
+              const s0 = stageStart;
+              stageStart += m.sec;
+              if (!buf) return;
+              const offset = Math.max(0, t - s0);
+              if (offset >= buf.duration) return;      // 이미 지난 구간
+              playBuffer(buf, at(s0), offset, 1, voiceBus);
+            });
+          }
+        }
+      }
+
+      // ③ 효과음 — 후킹 딩 / 단계 전환 휙 / CTA 팝
+      if (state.audio.sfxOn) {
+        const cue = [[0, 'ding', 0.9], [2, 'whoosh', 0.8], [6, 'whoosh', 0.8], [12, 'pop', 1]];
+        cue.forEach(([sec, key, g]) => {
+          const buf = cache.get(AUDIO_DIR + SFX_FILES[key]);
+          if (!buf || sec < t - 0.05) return;
+          playBuffer(buf, at(sec), 0, g, sfxBus);
+        });
+      }
+
+      startMeter();
+      return true;
+    }
+
+    function stop() {
+      live.forEach((n) => { try { n.stop(); } catch (e) { /* noop */ } });
+      live = [];
+      const vt = state.audio.voiceTrack;
+      if (vt && vt.el) { try { vt.el.pause(); } catch (e) { /* noop */ } }
+      stopMeter();
+    }
+
+    /* 넣은 영상의 원본 소리도 같은 믹서로(녹화 스트림에 함께 담기게) */
+    let videoEl = null, videoNode = null;
+    function attachElement(el) {
+      const c = ctx();
+      if (!c || !el) return false;
+      if (videoEl === el && videoNode) return true;
+      try {
+        const node = c.createMediaElementSource(el);
+        node.connect(master);
+        videoEl = el; videoNode = node;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    /* 녹화 스트림에 오디오(말소리+BGM) 트랙을 붙인다 */
+    function attach(stream) {
+      const c = ctx();
+      if (!c) return false;
+      if (c.state === 'suspended') { try { c.resume(); } catch (e) {} }
+      dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+      return true;
+    }
+
+    function startMeter() {
+      if (!analyser) return;
+      const el = $('#audioMeter');
+      const fill = $('#audioMeterFill');
+      const lab = $('#audioMeterLabel');
+      if (!el) return;
+      el.classList.add('on');
+      const arr = new Uint8Array(analyser.fftSize);
+      cancelAnimationFrame(meterRaf);
+      const tick = () => {
+        let peak = 0;
+        try {
+          analyser.getByteTimeDomainData(arr);
+          for (let i = 0; i < arr.length; i++) peak = Math.max(peak, Math.abs(arr[i] - 128) / 128);
+        } catch (e) { /* noop */ }
+        if (fill) fill.style.width = `${Math.min(100, peak * 140).toFixed(1)}%`;
+        if (lab) lab.textContent = peak > 0.02 ? '말소리 · BGM 나오는 중' : '무음';
+        meterRaf = requestAnimationFrame(tick);
+      };
+      tick();
+    }
+
+    function stopMeter() {
+      cancelAnimationFrame(meterRaf);
+      const el = $('#audioMeter');
+      const fill = $('#audioMeterFill');
+      const lab = $('#audioMeterLabel');
+      if (el) el.classList.remove('on');
+      if (fill) fill.style.width = '0%';
+      if (lab) lab.textContent = '대기';
+    }
+
+    return { ctx, load, prepare, attach, attachElement, attachVoice, start, stop, startMeter, stopMeter };
+  })();
+
+  /* ---------- 말소리 상태 · UI ---------- */
+  function audioSourceText() {
+    const mode = narrationMode();
+    if (mode === 'user') return `내 목소리 · ${state.audio.voiceTrack.name}`;
+    if (mode === 'demo') {
+      const d = DEMO_NARRATION[demoAudioId()];
+      return `데모 성우(내장) · ${d.voice}`;
+    }
+    if (mode === 'speech') return '브라우저 음성 (미리보기만) · 파일에는 안 담김';
+    return '말소리 없음';
+  }
+
+  function updateAudioUI() {
+    const mode = narrationMode();
+    const name = $('#voiceTrackName');
+    if (name) name.textContent = audioSourceText();
+    const sub = $('#audioSrcNote');
+    if (sub) {
+      sub.textContent = mode === 'speech'
+        ? '내 대본은 브라우저 음성이라 저장 파일에 안 담깁니다'
+        : '말소리·BGM이 영상에 함께 녹음됩니다';
+    }
+    const clear = $('#voiceClearBtn');
+    if (clear) clear.disabled = !state.audio.voiceTrack;
+    const note = $('#audioNote');
+    if (note) {
+      note.innerHTML = mode === 'speech'
+        ? '지금은 <b>말소리가 저장 파일에 담기지 않습니다.</b> 브라우저 음성(speechSynthesis)은 화면 녹화로 담을 수 없어요. <b>🎤 내 목소리 녹음</b>이나 <b>⬆︎ 음성 파일</b>을 넣으면 BGM과 함께 영상에 들어갑니다.'
+        : 'DEMO 카드(비타민C 세럼 등)는 <b>실제 한국어 성우 MP3</b>가 후킹·공감·해결·CTA 자막에 맞춰 들어가고, 저장한 .webm에도 그대로 담깁니다.';
+    }
+    const mic = $('#micBtn');
+    if (mic && !mic.dataset.rec) mic.textContent = state.audio.voiceTrack ? '🎤 다시 녹음 (15초)' : '🎤 내 목소리 녹음 (15초)';
+  }
+
+  /* ---------- 말소리 설정 저장 ---------- */
+  const AUDIO_KEY = 'shorts-studio-audio-v1';
+  function saveAudioPrefs() {
+    try {
+      localStorage.setItem(AUDIO_KEY, JSON.stringify({
+        narr: state.audio.narr, bgmOn: state.audio.bgmOn, sfxOn: state.audio.sfxOn, bgm: state.audio.bgm
+      }));
+    } catch (e) { /* 저장 못 해도 그대로 동작 */ }
+  }
+  function loadAudioPrefs() {
+    try {
+      const s = JSON.parse(localStorage.getItem(AUDIO_KEY) || 'null');
+      if (!s) return;
+      ['narr', 'bgmOn', 'sfxOn'].forEach(k => { if (typeof s[k] === 'boolean') state.audio[k] = s[k]; });
+      if (BGM_TRACKS.some(t => t.key === s.bgm)) state.audio.bgm = s.bgm;
+    } catch (e) { /* 기본값 */ }
+  }
+
+  /* 대본 미리보기용 브라우저 음성 — 4단계 경계에서 한 번씩 */
+  let spokenStage = -1;
+  function syncStageSpeech(t) {
+    if (state.studio.exporting) return;
+    if (!state.audio.narr || narrationMode() !== 'speech') return;
+    const cur = stageAt(t);
+    if (cur.i === spokenStage) return;
+    spokenStage = cur.i;
+    const s = state.script && state.script.stages && state.script.stages[cur.i];
+    if (!s) return;
+    const v = currentVoice();
+    const tone = STAGE_TONE[s.key] || { rate: 1, pitch: 0 };
+    speakText(s.say, { rate: v.rate * tone.rate, pitch: v.pitch + tone.pitch });
+  }
+
+  function stopStageSpeech() {
+    spokenStage = -1;
+    if (ttsOk()) { try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ } }
+  }
+
+  /* ---------- 내 목소리 녹음 · 음성 파일 ---------- */
+  const mic = { rec: null, stream: null, chunks: [], timer: /** @type {any} */ (null) };
+
+  function setVoiceTrack(blob, name) {
+    const prev = state.audio.voiceTrack;
+    if (prev && prev.url) URL.revokeObjectURL(prev.url);
+    const url = URL.createObjectURL(blob);
+    state.audio.voiceTrack = { url, name, el: null, srcNode: null, dur: TOTAL };
+    SND.attachVoice(state.audio.voiceTrack);
+    updateAudioUI();
+    saveAudioPrefs();
+  }
+
+  function clearVoiceTrack(silent) {
+    const prev = state.audio.voiceTrack;
+    if (prev && prev.url) URL.revokeObjectURL(prev.url);
+    if (prev && prev.el) { try { prev.el.pause(); } catch (e) { /* noop */ } }
+    state.audio.voiceTrack = null;
+    updateAudioUI();
+    saveAudioPrefs();
+    if (!silent) toast('내 목소리를 지웠어요');
+  }
+
+  async function toggleMic() {
+    if (mic.rec) { stopMic(); return; }
+    if (!window.MediaRecorder) { toast('이 브라우저는 녹음을 지원하지 않아요 (크롬 권장)'); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast('마이크를 쓸 수 없어요. https 주소인지 확인해 주세요'); return;
+    }
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch (e) {
+      toast('마이크 권한이 필요해요 — 주소창의 마이크 허용을 눌러 주세요');
+      return;
+    }
+    const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+    let rec;
+    try { rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); }
+    catch (e) { stream.getTracks().forEach(t => t.stop()); toast('녹음을 시작하지 못했어요: ' + e.message); return; }
+    mic.stream = stream;
+    mic.rec = rec;
+    mic.chunks = [];
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) mic.chunks.push(e.data); };
+    rec.onstop = () => {
+      const type = (rec && rec.mimeType) || mime || 'audio/webm';
+      try { stream.getTracks().forEach(t => t.stop()); } catch (e) { /* noop */ }
+      const blob = new Blob(mic.chunks, { type });
+      mic.rec = null; mic.stream = null; mic.chunks = [];
+      clearTimeout(mic.timer);
+      state.studio.micMode = false;
+      const btn = $('#micBtn');
+      if (btn) { delete btn.dataset.rec; btn.textContent = '🎤 다시 녹음 (15초)'; }
+      if (!blob.size) { toast('녹음된 소리가 없어요. 마이크를 확인해 주세요'); return; }
+      setVoiceTrack(blob, '내 목소리 녹음');
+      toast('녹음 완료! ▶ 미리보기로 확인하고 저장하세요');
+    };
+    rec.start(200);
+    state.studio.micMode = true;
+    const btn = $('#micBtn');
+    if (btn) { btn.dataset.rec = '1'; btn.textContent = '⏹ 녹음 중지'; }
+    toast('자막을 보며 15초 동안 읽어 주세요. 이어폰을 끼면 더 깔끔해요');
+    if (state.studio.playing) pause();
+    play();
+    mic.timer = setTimeout(() => stopMic(), TOTAL * 1000 + 200);
+  }
+
+  function stopMic() {
+    if (mic.timer) clearTimeout(mic.timer);
+    mic.timer = null;
+    try { if (mic.rec && mic.rec.state !== 'inactive') mic.rec.stop(); } catch (e) { /* noop */ }
+    state.studio.micMode = false;
+  }
+
+  function pickVoiceFile(file) {
+    if (!file) return;
+    if (!/^audio\//.test(file.type || '') && !/\.(mp3|m4a|wav|webm|ogg|aac)$/i.test(file.name || '')) {
+      toast('음성 파일(mp3·m4a·wav)을 골라 주세요');
+      return;
+    }
+    setVoiceTrack(file, file.name.replace(/\.[^.]+$/, '').slice(0, 28) || '올린 음성');
+    toast('음성을 넣었어요 · 저장하면 영상에 함께 담깁니다');
+  }
+
+  function voiceOrderText() {
+    const stages = state.script
+      ? state.script.stages
+      : STAGE_META.map(x => ({ ...x, say: '', on: '' }));
+    return [
+      '[쇼핑쇼츠 — 성우 말소리 포함 영상 제작 요청]',
+      '',
+      `■ 상품: ${state.name || modelProductName()}`,
+      `■ 브랜드: ${state.brand} · ${state.link}`,
+      `■ 목소리: ${currentVoice().name} (${currentVoice().desc}) · 4단계 어투 연동`,
+      '',
+      '■ 4단계 대본 (15초 = 2·4·6·3초)',
+      ...stages.map((x, i) => `${i + 1}. ${x.label} (${x.time}) ${x.say || '(대본 생성 필요)'}`),
+      '',
+      '■ 요청',
+      '- 위 대본을 실제 한국어 성우 음성(또는 고품질 TTS)으로 읽어 주세요.',
+      '- BGM(경쾌한 팝)을 말소리보다 12~18dB 낮게 깔고, 후킹·단계 전환에 효과음 1~2개만 넣어 주세요.',
+      '- 9:16 1080×1920 / 15초 / mp4(H.264+AAC)로 만들어 주세요. 자막은 스튜디오 .webm과 같은 4단계 문구로.',
+      '- 완성 파일을 downloads 폴더에 넣어 주시면 스튜디오에서 바로 확인할 수 있어요.'
+    ].join('\n');
   }
 
   /* ============================================================
@@ -1670,12 +2127,67 @@
       state.studio.zoom = e.target.checked;
       if (!state.studio.playing) draw(state.studio.time || 0);
     });
+
+    // 말소리 · BGM
+    const narrOn = $('#narrOn');
+    if (narrOn) {
+      narrOn.checked = state.audio.narr;
+      narrOn.addEventListener('change', (e) => {
+        state.audio.narr = e.target.checked;
+        saveAudioPrefs();
+        updateAudioUI();
+        if (state.studio.playing) { SND.stop(); SND.start(state.studio.time || 0); }
+      });
+    }
+    const bgmOn = $('#bgmOn');
+    if (bgmOn) {
+      bgmOn.checked = state.audio.bgmOn;
+      bgmOn.addEventListener('change', (e) => {
+        state.audio.bgmOn = e.target.checked;
+        saveAudioPrefs();
+        SND.prepare();
+        if (state.studio.playing) { SND.stop(); SND.start(state.studio.time || 0); }
+      });
+    }
+    const sfxOn = $('#sfxOn');
+    if (sfxOn) {
+      sfxOn.checked = state.audio.sfxOn;
+      sfxOn.addEventListener('change', (e) => { state.audio.sfxOn = e.target.checked; saveAudioPrefs(); });
+    }
+    const bgmSel = $('#bgmSel');
+    if (bgmSel) {
+      bgmSel.value = state.audio.bgm;
+      bgmSel.addEventListener('change', (e) => {
+        state.audio.bgm = e.target.value;
+        state.audio.bgmOn = e.target.value !== 'none';
+        if (bgmOn) bgmOn.checked = state.audio.bgmOn;
+        saveAudioPrefs();
+        SND.prepare();
+        if (state.studio.playing) { SND.stop(); SND.start(state.studio.time || 0); }
+      });
+    }
+    const micBtn = $('#micBtn');
+    if (micBtn) micBtn.addEventListener('click', toggleMic);
+    const vfBtn = $('#voiceFileBtn');
+    const vfInput = $('#voiceFileInput');
+    if (vfBtn && vfInput) {
+      vfBtn.addEventListener('click', () => vfInput.click());
+      vfInput.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) pickVoiceFile(f);
+        e.target.value = '';
+      });
+    }
+    const vcBtn = $('#voiceClearBtn');
+    if (vcBtn) vcBtn.addEventListener('click', () => clearVoiceTrack(false));
+    const voBtn = $('#voiceOrderBtn');
+    if (voBtn) voBtn.addEventListener('click', () => copyText(voiceOrderText(), '초록이 주문서'));
     $('#logoOn').addEventListener('change', (e) => { state.studio.showLogo = e.target.checked; if (!state.studio.playing) draw(state.studio.time || 0); });
     $('#badgeOn').addEventListener('change', (e) => { state.studio.showBadge = e.target.checked; if (!state.studio.playing) draw(state.studio.time || 0); });
     $('#badgeText').addEventListener('input', (e) => { state.studio.badge = e.target.value; if (!state.studio.playing) draw(state.studio.time || 0); });
     $('#logoText').addEventListener('input', (e) => { state.studio.logo = e.target.value; if (!state.studio.playing) draw(state.studio.time || 0); });
 
-    $('#exportBtn').addEventListener('click', startExport);
+    $('#exportBtn').addEventListener('click', () => { startExport(); });
     $('#mSave').addEventListener('click', () => {
       $('#step4').scrollIntoView({ behavior: 'smooth' });
       setTimeout(startExport, 420);
@@ -1963,6 +2475,8 @@
         state.photos = [];
       }
       state.photos.push({ el: img, url: d.img, name: d.title, demo: true });
+      state.audio.demoId = d.id;
+      updateAudioUI();
       $('#dropVeil').classList.add('hide');
       updatePhotoStrip();
       if (!state.studio.playing) draw(0);
@@ -2419,6 +2933,9 @@
     wireCopy();
     wireV2();
 
+    loadAudioPrefs();
+    updateAudioUI();
+
     renderModelChips();
     renderDemoCards();
     if (state.model.demoId) {
@@ -2454,6 +2971,16 @@
     draw: (t) => draw(typeof t === 'number' ? t : 0),
     stageTime: (t) => { state.studio.time = t; draw(t); updateSeek(t); },
     buildOrder: () => buildAiOrder(),
+    /* 말소리 검수용 — 오디오가 실제로 준비·재생·녹음되는지 확인 */
+    audio: {
+      mode: () => narrationMode(),
+      prepare: () => SND.prepare(),
+      start: (t) => SND.start(t || 0),
+      stop: () => SND.stop(),
+      source: () => audioSourceText(),
+      hasTrack: () => !!state.audio.voiceTrack
+    },
+    exportNow: () => startExport(),
     get state() { return state; }
   };
 

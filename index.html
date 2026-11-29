@@ -436,7 +436,7 @@
     <div class="section-head">
       <p class="eyebrow"><span>STEP 7</span> 9:16 쇼츠 스튜디오</p>
       <h2>사진만 넣어도 움직이는 쇼츠가 됩니다</h2>
-      <p class="lede">사진 1~5장(또는 영상)을 넣으면 <b>시네마틱 줌·패닝 + 비네팅 + 4단계 컬러 배지 + 고대비 자막 애니메이션</b>이 입혀진 9:16 미리보기가 바로 재생됩니다. STEP 2 데모 카드를 <b>9:16에 넣기</b>로 얹으면 내 사진 없이도 그대로 확인됩니다.</p>
+      <p class="lede">사진 1~5장(또는 영상)을 넣으면 <b>시네마틱 줌·패닝 + 비네팅 + 4단계 컬러 배지 + 고대비 자막 애니메이션</b>이 입혀진 9:16 미리보기가 바로 재생됩니다. STEP 2 데모 카드를 <b>9:16에 넣기</b>로 얹으면 내 사진 없이도 <b>실제 성우 말소리 + BGM</b>까지 그대로 확인되고, 저장한 영상에도 소리가 함께 담깁니다.</p>
     </div>
 
     <div class="card studio">
@@ -489,7 +489,7 @@
             </label>
             <label class="switch">
               <input type="checkbox" id="audioOn" checked />
-              <span class="track"></span><span class="switch-label">원본 소리</span>
+              <span class="track"></span><span class="switch-label">원본 소리(넣은 영상)</span>
             </label>
             <label class="switch">
               <input type="checkbox" id="zoomOn" checked />
@@ -516,12 +516,58 @@
           </div>
         </div>
 
+        <div class="panel" id="audioPanel">
+          <div class="panel-head">
+            <h3>말소리 · BGM</h3>
+            <span class="panel-sub" id="audioSrcNote">말소리·BGM이 영상에 함께 녹음됩니다</span>
+          </div>
+          <div class="style-row">
+            <label class="switch">
+              <input type="checkbox" id="narrOn" checked />
+              <span class="track"></span><span class="switch-label">내레이션</span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="bgmOn" checked />
+              <span class="track"></span><span class="switch-label">BGM</span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="sfxOn" checked />
+              <span class="track"></span><span class="switch-label">효과음</span>
+            </label>
+          </div>
+          <div class="mini-grid tight">
+            <div class="mini">
+              <span class="mini-label">BGM 분위기</span>
+              <div class="mini-value">
+                <select id="bgmSel" aria-label="BGM 고르기">
+                  <option value="pop">경쾌한 팝 (광고 톤)</option>
+                  <option value="soft">잔잔한 감성</option>
+                  <option value="none">BGM 없음</option>
+                </select>
+              </div>
+            </div>
+            <div class="mini">
+              <span class="mini-label">목소리</span>
+              <div class="mini-value"><span class="audio-voice" id="voiceTrackName">데모 성우 (내장)</span></div>
+            </div>
+          </div>
+          <div class="audio-meter" id="audioMeter" aria-hidden="true"><i id="audioMeterFill"></i><b id="audioMeterLabel">대기</b></div>
+          <div class="audio-btns">
+            <button class="btn small" id="micBtn" type="button">🎤 내 목소리 녹음 (15초)</button>
+            <button class="btn small" id="voiceFileBtn" type="button">⬆︎ 음성 파일 올리기</button>
+            <button class="btn small ghost" id="voiceClearBtn" type="button" disabled>🗑 지우기</button>
+            <button class="btn small" id="voiceOrderBtn" type="button">📋 초록이에게 말소리 영상 맡기기</button>
+            <input id="voiceFileInput" type="file" accept="audio/*" hidden />
+          </div>
+          <p class="note" id="audioNote">DEMO 카드(비타민C 세럼 등)는 <b>실제 한국어 성우 MP3</b>가 후킹·공감·해결·CTA 자막에 맞춰 들어가고, 저장한 .webm에도 그대로 담깁니다.</p>
+        </div>
+
         <div class="panel">
           <div class="panel-head"><h3>저장</h3><span class="panel-sub" id="exportHint">재생해서 확인한 뒤 저장하세요</span></div>
           <button class="btn primary full big" id="exportBtn" type="button">🎬 15초 영상 저장 (.webm)</button>
           <button class="btn full" id="thumbBtn" type="button">🖼 썸네일 PNG 저장 (1080×1920)</button>
           <div class="progress" id="exportProgress" hidden><div class="progress-fill" id="progressFill"></div></div>
-          <p class="note" id="exportNote">영상은 브라우저 안에서 실시간 15초 동안 만들어집니다. 창을 닫지 마세요.</p>
+          <p class="note" id="exportNote">영상은 브라우저 안에서 실시간 15초 동안 만들어집니다. 말소리·BGM까지 함께 녹음되니 창을 닫지 마세요.</p>
           <p class="note">더 초고화질이 필요하면 <b>STEP 6 AI 영상 주문서</b>를 복사해 초록이에게 보내세요. 클링·힉스필드로 뽑은 실사 장면을 이 스튜디오에 다시 넣어 자막만 입히는 방식이 가장 깔끔합니다.</p>
           <p class="note">인스타·틱톡은 mp4만 받는 경우가 있어요. 저장한 webm을 채팅으로 보내면 초록이가 mp4로 바꿔 업로드합니다.</p>
           <div class="downloads" id="downloads"></div>

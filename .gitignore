@@ -1,3 +1,4 @@
 dev/fixtures/
 *.webm
 .DS_Store
+__pycache__/

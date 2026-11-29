@@ -1,0 +1,143 @@
+{
+  "http": {
+    "code": 200
+  },
+  "unlocked": true,
+  "studio": {
+    "photos": 1,
+    "demoId": "d1",
+    "narrationMode": "demo",
+    "audioSource": "데모 성우(내장) · 밝은 여성 성우",
+    "subs": [
+      "이거, 알고 나면 못 돌아감",
+      "저만 불편했던 거 아니죠?",
+      "성분만 보세요",
+      "프로필 링크 → 쌈둥하우스"
+    ]
+  },
+  "prepared": 8,
+  "meter": {
+    "label": "말소리 · BGM 나오는 중",
+    "width": "43.8%",
+    "time": "1.5 / 15.0초"
+  },
+  "download": {
+    "name": "쌈둥하우스_비타민C 세럼 30ml_15초.webm",
+    "saved": "/workspace/downloads/쌈둥하우스_비타민C세럼_AI데모_말소리_15초.webm"
+  },
+  "export_ui": {
+    "btn": "🎬 15초 영상 저장 (.webm)",
+    "note": "저장 완료! 아래에서 파일을 다시 받을 수 있어요.",
+    "dl": [
+      "쌈둥하우스_비타민C 세럼 30ml_15초.webm"
+    ]
+  },
+  "download_voice_only": "/workspace/downloads/쌈둥하우스_비타민C세럼_AI데모_말소리만.webm",
+  "console_errors": [],
+  "page_errors": [],
+  "request_failed": [],
+  "file": {
+    "duration_header": null,
+    "video": true,
+    "audio": true,
+    "video_codec": "vp9 (Profile 0), yuv420p(pc, bt709/bt709/iec61966-2-1), 1080x1920, SAR 1:1 DAR 9:16, 1k tbr, 1k tbn (default)",
+    "audio_codec": "opus, 48000 Hz, stereo, fltp, start 0.030000 (default)",
+    "size": 7388614,
+    "decoded_duration": "00:00:15.04",
+    "seconds": 15.04
+  },
+  "loudness": {
+    "mean_volume": -17.9,
+    "max_volume": -1.2,
+    "integrated_lufs": -70.0
+  },
+  "stage_rms": [
+    {
+      "start": 0,
+      "dur": 2,
+      "mean_db": -17.4
+    },
+    {
+      "start": 2,
+      "dur": 4,
+      "mean_db": -18.5
+    },
+    {
+      "start": 6,
+      "dur": 6,
+      "mean_db": -17.8
+    },
+    {
+      "start": 12,
+      "dur": 3,
+      "mean_db": -17.5
+    }
+  ],
+  "voice_only": {
+    "file": {
+      "duration_header": null,
+      "video": true,
+      "audio": true,
+      "video_codec": "vp9 (Profile 0), yuv420p(pc, bt709/bt709/iec61966-2-1), 1080x1920, SAR 1:1 DAR 9:16, 1k tbr, 1k tbn, start 0.002000 (default)",
+      "audio_codec": "opus, 48000 Hz, stereo, fltp (default)",
+      "size": 6880069,
+      "decoded_duration": "00:00:15.05",
+      "seconds": 15.05
+    },
+    "loudness": {
+      "mean_volume": -18.1,
+      "max_volume": -2.3,
+      "integrated_lufs": -70.0
+    },
+    "stage_rms": [
+      {
+        "start": 0,
+        "dur": 2,
+        "mean_db": -17.5
+      },
+      {
+        "start": 2,
+        "dur": 4,
+        "mean_db": -18.8
+      },
+      {
+        "start": 6,
+        "dur": 6,
+        "mean_db": -18.0
+      },
+      {
+        "start": 12,
+        "dur": 3,
+        "mean_db": -17.7
+      }
+    ]
+  },
+  "tail_bgm_off_db": -82.5,
+  "tail_bgm_on_db": -31.0,
+  "narration_match": [
+    {
+      "stage": "hook",
+      "corr": 0.928,
+      "lag_ms": 40,
+      "clip_sec": 1.83
+    },
+    {
+      "stage": "empathy",
+      "corr": 0.992,
+      "lag_ms": 40,
+      "clip_sec": 3.46
+    },
+    {
+      "stage": "solve",
+      "corr": 0.993,
+      "lag_ms": 40,
+      "clip_sec": 5.09
+    },
+    {
+      "stage": "cta",
+      "corr": 0.951,
+      "lag_ms": 40,
+      "clip_sec": 2.32
+    }
+  ]
+}
