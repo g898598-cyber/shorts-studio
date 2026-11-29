@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>쇼핑쇼츠 스튜디오 · 사진 한 장으로 15초 쇼츠</title>
+<meta name="description" content="상품 사진 1~5장만 넣으면 다국어 바이럴 검색어, 후킹→공감→해결→CTA 4단계 대본, 9:16 쇼츠 영상(.webm)과 고화질 썸네일 PNG까지 만드는 쇼핑쇼츠 제작 스튜디오." />
+<meta name="theme-color" content="#05070f" />
+<meta property="og:title" content="쇼핑쇼츠 스튜디오 — 사진 한 장으로 15초 쇼츠" />
+<meta property="og:description" content="후킹 → 공감 → 해결 → CTA 4단계 대본·썸네일·9:16 영상을 한 번에. 내 제휴 링크로 바로 판매까지." />
+<meta property="og:type" content="website" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="assets/icon-192.png" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="glow glow-a" aria-hidden="true"></div>
+<div class="glow glow-b" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="쇼핑쇼츠 스튜디오 홈">
+      <span class="brand-mark">🎬</span>
+      <span class="brand-text">
+        <strong>쇼핑쇼츠 스튜디오</strong>
+        <small>SHORTS STUDIO · 4-STEP</small>
+      </span>
+    </a>
+    <nav class="chips" aria-label="빠른 이동">
+      <button class="chip" data-scroll="step1" type="button">상품 넣기</button>
+      <button class="chip" data-scroll="step2" type="button">바이럴 찾기</button>
+      <button class="chip" data-scroll="step3" type="button">대본 만들기</button>
+      <button class="chip" data-scroll="step4" type="button">9:16 미리보기</button>
+      <button class="chip" data-scroll="step5" type="button">내보내기</button>
+    </nav>
+    <div class="live"><span class="dot"></span>브라우저 안에서 완결</div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ══════════ STEP 1 ══════════ -->
+  <section class="hero" id="step1">
+    <div class="hero-head">
+      <p class="eyebrow"><span>STEP 1</span> 상품 하나 + 사진 1~5장</p>
+      <h1>사진 한 장으로<br /><em>15초 쇼핑쇼츠</em> 완성</h1>
+      <p class="lede">상품명만 치면 <b>중국어·영어·일본어 바이럴 검색어</b>와 <b>후킹→공감→해결→CTA 4단계 대본</b>이 나오고, 사진을 넣으면 <b>9:16 영상(.webm)과 썸네일 PNG</b>까지 바로 저장됩니다.</p>
+      <ul class="hero-badges">
+        <li>📸 사진만 있어도 OK</li>
+        <li>🇨🇳 샤오홍슈·도우인 검색어 자동</li>
+        <li>🎬 15초 · 9:16 세로</li>
+        <li>🔗 내 제휴 링크로 판매</li>
+      </ul>
+    </div>
+
+    <div class="card input-card">
+      <div class="field-row">
+        <div class="field grow">
+          <label for="productName">상품명 또는 상품 링크</label>
+          <div class="input-wrap">
+            <span class="input-icon">🛍️</span>
+            <input id="productName" type="text" autocomplete="off" enterkeyhint="go"
+                   placeholder="예: 온데 끼우는 문풍지 · 또는 상품 링크" />
+            <button class="clear-btn" id="clearProduct" type="button" aria-label="입력 지우기" hidden>✕</button>
+          </div>
+        </div>
+        <button class="btn primary big" id="generateBtn" type="button">
+          <span class="btn-spark">✨</span> 대본 자동 완성
+        </button>
+      </div>
+      <p class="hint" id="linkHint">링크를 넣으면 설명문의 상품 링크로 함께 저장됩니다.</p>
+
+      <div class="block">
+        <div class="block-head">
+          <h2>내 브랜드 설정 <span class="block-sub">이 값으로 대본·썸네일·영상이 만들어집니다</span></h2>
+          <button class="btn small ghost" id="loadSsamdung" type="button">🏠 쌈둥하우스 설정 불러오기</button>
+        </div>
+        <div class="settings">
+          <label class="set">
+            <span class="set-label">브랜드·스토어 이름</span>
+            <input id="brandName" type="text" value="쌈둥하우스" autocomplete="off" />
+          </label>
+          <label class="set">
+            <span class="set-label">내 링크 (CTA)</span>
+            <span class="set-inline">
+              <input id="ctaLink" type="url" value="https://link.inpock.co.kr/pstk3" spellcheck="false" />
+              <button class="icon-btn" data-copy-target="ctaLink" type="button" title="복사">⧉</button>
+            </span>
+          </label>
+          <label class="set">
+            <span class="set-label">CTA 문구(영상 마지막)</span>
+            <input id="ctaText" type="text" value="프로필 링크 → 쌈둥하우스" />
+          </label>
+          <label class="set wide">
+            <span class="set-label">대가성 문구(공정위 · 필수)</span>
+            <input id="disclosure" type="text" value="이 포스팅은 네이버 쇼핑 커넥트 활동의 일환으로, 판매 발생 시 수수료를 제공받습니다." />
+          </label>
+          <label class="set wide">
+            <span class="set-label">리뷰에서 본 진짜 한 줄 <span class="opt">선택</span></span>
+            <input id="reviewLine" type="text" placeholder="예: 목이 아침에 덜 뻐근해요 — 실제 후기에서 본 문장만" />
+          </label>
+        </div>
+        <p class="hint">다른 스토어·다른 사람이 쓸 때는 이 네 칸만 바꾸면 됩니다. 값은 이 브라우저에 저장됩니다.</p>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <h2>톤 고르기</h2>
+          <span class="block-sub">대본 말투가 바뀝니다</span>
+        </div>
+        <div class="tones" id="tones" role="radiogroup" aria-label="톤 선택"></div>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <h2>인기상품 프리셋 <span class="block-sub">쌈둥하우스 인포크링크 등록 상품 · 누르면 바로 생성</span></h2>
+        </div>
+        <div class="presets" id="presets" role="list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ STEP 2 ══════════ -->
+  <section class="section" id="step2">
+    <div class="section-head">
+      <p class="eyebrow"><span>STEP 2</span> 바이럴 영상 찾기</p>
+      <h2>샤오홍슈·도우인에서 먼저 터진 걸 보고 만드세요</h2>
+      <p class="lede">한국어 상품명이 <b>중국어·영어·일본어 검색어</b>로 바뀌고, 7개 플랫폼 검색창이 새 탭으로 열립니다.</p>
+    </div>
+
+    <div class="card">
+      <div class="kw-grid">
+        <div class="kw">
+          <div class="kw-top"><span class="flag">🇰🇷</span><span class="kw-name">한국어</span><button class="icon-btn" data-copy-kw="ko" type="button" title="복사">⧉</button></div>
+          <p class="kw-text" id="kwKo">상품명을 넣으면 여기에 표시됩니다</p>
+        </div>
+        <div class="kw zh">
+          <div class="kw-top"><span class="flag">🇨🇳</span><span class="kw-name">중국어 <small>샤오홍슈·도우인</small></span><button class="icon-btn" data-copy-kw="zh" type="button" title="복사">⧉</button></div>
+          <p class="kw-text" id="kwZh">—</p>
+          <div class="kw-alt" id="kwZhAlt"></div>
+        </div>
+        <div class="kw en">
+          <div class="kw-top"><span class="flag">🇺🇸</span><span class="kw-name">English <small>TikTok·YouTube·Threads</small></span><button class="icon-btn" data-copy-kw="en" type="button" title="복사">⧉</button></div>
+          <p class="kw-text" id="kwEn">—</p>
+        </div>
+        <div class="kw ja">
+          <div class="kw-top"><span class="flag">🇯🇵</span><span class="kw-name">日本語 <small>참고용</small></span><button class="icon-btn" data-copy-kw="ja" type="button" title="복사">⧉</button></div>
+          <p class="kw-text" id="kwJa">—</p>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <h2>꿀팁 키워드 <span class="block-sub">켜면 검색어 뒤에 붙습니다</span></h2>
+        </div>
+        <div class="tips" id="tips"></div>
+      </div>
+
+      <div class="platforms" id="platforms"></div>
+      <div class="platform-foot">
+        <button class="btn ghost" id="openAll" type="button">7개 플랫폼 한 번에 열기</button>
+        <p class="note">로그인이 필요한 곳은 새 탭에서 로그인하세요. 영상은 <b>직접 저장한 파일</b>만 아래 스튜디오에 넣어 주세요.</p>
+      </div>
+      <div class="warn">
+        <b>저작권 주의</b> — 남의 영상을 그대로 내려받아 올리면 수익화 제한·삭제 위험이 있습니다. 샤오홍슈·도우인 영상은 <b>어떤 장면이 먹히는지 참고</b>만 하고, 촬영본·구매 사진·AI 영상으로 다시 만드세요.
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ STEP 3 ══════════ -->
+  <section class="section" id="step3">
+    <div class="section-head">
+      <p class="eyebrow"><span>STEP 3</span> 4단계 대본 &amp; 썸네일</p>
+      <h2>후킹 → 공감 → 해결 → CTA</h2>
+      <p class="lede">2초 안에 손가락을 멈추고, 공감으로 붙잡고, 해결로 납득시키고, CTA로 링크까지 갑니다. 항목마다 눌러서 복사하세요.</p>
+    </div>
+
+    <div class="card" id="scriptCard">
+      <div class="script-empty" id="scriptEmpty">
+        <div class="empty-emoji">✍️</div>
+        <p>위에서 상품을 넣고 <b>대본 자동 완성</b>을 누르면<br />4단계 대본·썸네일 문구·제목·해시태그가 여기에 나옵니다.</p>
+      </div>
+
+      <div class="script-body" id="scriptBody" hidden>
+        <div class="script-left">
+        <div class="script-stages" id="scriptStages">
+        </div>
+        <div class="timing-card">
+          <div class="timing-head"><b>2 · 4 · 6 · 3초, 이 배분이 핵심</b><span>쇼츠 이탈은 앞 2초에서 갈립니다</span></div>
+          <div class="timing-bar" aria-hidden="true">
+            <span class="tb hook" style="flex:2">후킹 2초</span>
+            <span class="tb empathy" style="flex:4">공감 4초</span>
+            <span class="tb solve" style="flex:6">해결 6초</span>
+            <span class="tb cta" style="flex:3">CTA 3초</span>
+          </div>
+          <p>처음 2초는 결과·질문으로 멈추게 하고, 4초는 “나 얘기네” 공감, 6초는 고르는 기준, 마지막 3초는 링크 한 곳만 남깁니다.</p>
+        </div>
+        </div>
+
+        <div class="script-side">
+          <div class="thumb-card">
+            <div class="thumb-label">후킹 썸네일 (2줄)</div>
+            <div class="thumb-916" id="thumbPreview">
+              <span class="thumb-line1" id="thumbL1">—</span>
+              <span class="thumb-line2" id="thumbL2">—</span>
+              <span class="thumb-brand" id="thumbBrand">쌈둥하우스</span>
+            </div>
+            <button class="btn small full" data-copy-text="thumb" type="button">⧉ 썸네일 문구 복사</button>
+          </div>
+
+          <div class="meta-card">
+            <div class="meta-row">
+              <span class="meta-label">제목</span>
+              <div class="meta-value"><span id="outTitle">—</span><button class="icon-btn" data-copy-text="title" type="button" title="복사">⧉</button></div>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">태그</span>
+              <div class="meta-value"><span id="outTags">—</span><button class="icon-btn" data-copy-text="tags" type="button" title="복사">⧉</button></div>
+            </div>
+            <div class="meta-row col">
+              <span class="meta-label">설명문</span>
+              <pre class="caption" id="outCaption">—</pre>
+              <button class="btn small full" data-copy-text="caption" type="button">⧉ 설명문 복사</button>
+            </div>
+          </div>
+
+          <div class="row-btns">
+            <button class="btn" id="regenBtn" type="button">🔄 다시 만들기</button>
+            <button class="btn ghost" id="scriptToStudio" type="button">🎬 자막 넣기</button>
+          </div>
+          <p class="note">말할 대사는 그대로 읽지 말고, 실제로 써 본 범위로 다듬어 주세요. 후기·가격 수치는 판매 페이지에서 확인한 것만 넣으세요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ STEP 4 ══════════ -->
+  <section class="section" id="step4">
+    <div class="section-head">
+      <p class="eyebrow"><span>STEP 4</span> 9:16 쇼츠 스튜디오</p>
+      <h2>사진만 넣어도 움직이는 쇼츠가 됩니다</h2>
+      <p class="lede">사진 1~5장(또는 영상)을 넣으면 <b>천천히 확대되는 움직임 + 4단계 자막 + 후킹 배지</b>가 입혀진 9:16 미리보기가 바로 재생됩니다.</p>
+    </div>
+
+    <div class="card studio">
+      <div class="studio-left">
+        <div class="dropzone" id="dropzone">
+          <canvas id="stage" width="1080" height="1920" aria-label="9:16 쇼츠 미리보기"></canvas>
+          <div class="drop-veil" id="dropVeil">
+            <div class="drop-emoji">⬇︎</div>
+            <p><b>사진 또는 영상을 끌어다 놓기</b></p>
+            <p class="drop-sub">사진 1~5장 · mp4 · mov · webm</p>
+            <button class="btn primary small" id="pickBtn" type="button">파일 고르기</button>
+            <input id="fileInput" type="file" accept="image/*,video/*" multiple hidden />
+          </div>
+        </div>
+        <div class="studio-bar">
+          <button class="btn primary" id="playBtn" type="button">▶ 미리보기</button>
+          <div class="seek"><div class="seek-fill" id="seekFill"></div><span id="timeLabel">0.0 / 15.0초</span></div>
+          <button class="btn icon" id="muteBtn" type="button" title="소리 켜기/끄기" aria-pressed="false">🔇</button>
+          <button class="btn icon" id="changeBtn" type="button" title="파일 바꾸기">🎞</button>
+        </div>
+        <div class="timeline" id="timeline"></div>
+
+        <div class="photo-strip" id="photoStrip"></div>
+        <div class="photo-actions">
+          <button class="btn small" id="addPhotoBtn" type="button">＋ 사진 추가</button>
+          <button class="btn small ghost" id="clearMedia" type="button">전체 비우기</button>
+          <span class="photo-count" id="photoCount">0 / 5장</span>
+        </div>
+      </div>
+
+      <div class="studio-right">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>자막 4줄</h3>
+            <span class="panel-sub">고치면 미리보기에 바로 반영</span>
+          </div>
+          <div class="subs" id="subInputs"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>스타일</h3><span class="panel-sub">영상에 그대로 들어갑니다</span></div>
+          <div class="style-row">
+            <label class="switch">
+              <input type="checkbox" id="logoOn" checked />
+              <span class="track"></span><span class="switch-label">브랜드 로고</span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="badgeOn" checked />
+              <span class="track"></span><span class="switch-label">상단 후킹 배지</span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="audioOn" checked />
+              <span class="track"></span><span class="switch-label">원본 소리</span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="zoomOn" checked />
+              <span class="track"></span><span class="switch-label">사진 움직임</span>
+            </label>
+          </div>
+          <div class="mini-grid tight">
+            <div class="mini">
+              <span class="mini-label">배지 문구</span>
+              <div class="mini-value"><input id="badgeText" type="text" value="오늘의 꿀템" aria-label="배지 문구" /></div>
+            </div>
+            <div class="mini">
+              <span class="mini-label">로고 문구</span>
+              <div class="mini-value"><input id="logoText" type="text" value="쌈둥하우스" aria-label="로고 문구" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>저장</h3><span class="panel-sub" id="exportHint">재생해서 확인한 뒤 저장하세요</span></div>
+          <button class="btn primary full big" id="exportBtn" type="button">🎬 15초 영상 저장 (.webm)</button>
+          <button class="btn full" id="thumbBtn" type="button">🖼 썸네일 PNG 저장 (1080×1920)</button>
+          <div class="progress" id="exportProgress" hidden><div class="progress-fill" id="progressFill"></div></div>
+          <p class="note" id="exportNote">영상은 브라우저 안에서 실시간 15초 동안 만들어집니다. 창을 닫지 마세요.</p>
+          <p class="note">인스타·틱톡은 mp4만 받는 경우가 있어요. 저장한 webm을 채팅으로 보내면 초록이가 mp4로 바꿔 업로드합니다.</p>
+          <div class="downloads" id="downloads"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ STEP 5 ══════════ -->
+  <section class="section" id="step5">
+    <div class="section-head">
+      <p class="eyebrow"><span>STEP 5</span> 내보내기 &amp; 업로드</p>
+      <h2>올리는 건 초록이에게 맡기세요</h2>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="block-head"><h2>한 번에 복사</h2></div>
+        <div class="copy-stack">
+          <button class="copy-row" data-copy-all="script" type="button">
+            <span class="cr-title">4단계 대본 전체</span><span class="cr-sub">후킹·공감·해결·CTA 말할 대사</span><span class="cr-icon">⧉</span>
+          </button>
+          <button class="copy-row" data-copy-all="caption" type="button">
+            <span class="cr-title">설명문 + 링크 + 대가성 문구</span><span class="cr-sub">붙여넣기만 하면 되는 업로드 문안</span><span class="cr-icon">⧉</span>
+          </button>
+          <button class="copy-row" data-copy-all="request" type="button">
+            <span class="cr-title">초록이에게 업로드 요청서</span><span class="cr-sub">영상 파일과 함께 보내면 나머지는 자동</span><span class="cr-icon">⧉</span>
+          </button>
+        </div>
+        <div class="auto-box">
+          <div class="auto-head"><span class="auto-badge">AUTO</span> 새벽 3시 자동 루틴</div>
+          <p><b>새벽 쇼핑쇼츠 자동 제작 루틴</b>이 매일 3시에 상품 1개를 골라 대본·영상을 준비해 두고, 아침에 <b>승인만</b> 누르면 업로드됩니다. 이 스튜디오에서 만든 파일을 채팅으로 보내면 그날 영상도 바로 반영됩니다.</p>
+          <ol class="steps">
+            <li>영상 저장 → 채팅에 파일 첨부</li>
+            <li>“이 쇼츠 올려줘” 한 마디</li>
+            <li>업로드 대상 10곳에 자동 배포</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="block-head"><h2>업로드 대상</h2><span class="block-sub">승인 후 한 번에</span></div>
+        <ul class="targets">
+          <li><span>유튜브</span><b>@쌈둥하우스</b></li>
+          <li><span>인스타그램</span><b>@economic_bonus</b></li>
+          <li><span>틱톡</span><b>@pstk30</b></li>
+          <li><span>스레드</span><b>쌈둥하우스</b></li>
+          <li><span>X</span><b>쌈둥하우스</b></li>
+          <li><span>페이스북</span><b>쌈둥홈</b></li>
+          <li><span>네이버 블로그</span><b>pstk3</b></li>
+          <li><span>핀터레스트</span><b>경제보너스 · 생활</b></li>
+          <li><span>구글 블로거</span><b>economicbonus</b></li>
+          <li><span>워드프레스</span><b>economicbonus</b></li>
+        </ul>
+        <div class="block-head mt"><h2>올리기 전 체크</h2></div>
+        <ul class="checks">
+          <li>대가성 문구 <b>필수</b> — 설명·고정댓글·본문에 그대로</li>
+          <li>9:16 세로 · 20초 이내 · 자막 글자 안 뭉개지게</li>
+          <li>남의 영상 그대로 쓰지 않기 (참고만)</li>
+          <li>가격·후기 수치는 실제 페이지에서 확인한 것만</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <strong>🎬 쇼핑쇼츠 스튜디오</strong>
+      <p>브랜드 이름과 링크만 바꾸면 어느 스토어에서도 그대로 쓰는 쇼핑쇼츠 제작 도구<br />후킹 → 공감 → 해결 → CTA · 샤오홍슈·도우인 바이럴 참고 · 모든 처리는 내 브라우저 안에서</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://link.inpock.co.kr/pstk3" target="_blank" rel="noopener">쌈둥하우스 링크</a>
+      <a href="README.md">사용 설명</a>
+    </div>
+  </div>
+</footer>
+
+<div class="mobile-bar">
+  <button class="mb-btn primary" id="mGenerate" type="button">✨ 대본</button>
+  <button class="mb-btn" id="mPlay" type="button">▶ 재생</button>
+  <button class="mb-btn" id="mSave" type="button">🎬 저장</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
