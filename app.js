@@ -1460,8 +1460,10 @@
       $('#exportProgress').hidden = true;
       $('#exportBtn').disabled = false;
       $('#exportBtn').textContent = '🎬 15초 영상 저장 (.webm)';
-      $('#exportNote').textContent = '저장 완료! 아래에서 파일을 다시 받을 수 있어요.';
-      toast('영상 저장 완료 (.webm)');
+      $('#exportNote').textContent = narrationMode() === 'speech'
+        ? '저장 완료! 다만 이번 파일에는 말소리가 담기지 않았어요 — 🎤 내 목소리 녹음·음성 파일을 넣고 다시 저장하면 BGM과 함께 들어갑니다.'
+        : '저장 완료! 말소리·BGM까지 함께 담겼어요. 아래에서 파일을 다시 받을 수 있어요.';
+      toast(narrationMode() === 'speech' ? '영상 저장 완료 (말소리는 없음)' : '영상 저장 완료 · 말소리+BGM 포함');
     };
 
     st.exporting = true;
