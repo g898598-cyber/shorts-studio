@@ -1948,14 +1948,26 @@
     if (!d) { toast('먼저 아래 데모 연출 카드를 하나 골라 주세요'); return; }
     const img = new Image();
     img.onload = () => {
-      state.photos.forEach(p => { if (p.demo !== true) URL.revokeObjectURL(p.url); });
-      if (state.video) { try { state.video.el.pause(); } catch (e) {} state.video = null; }
-      state.photos = [{ el: img, url: d.img, name: d.title, demo: true }];
+      // 내 사진·영상이 있으면 지우지 않고 옆에 붙인다 (자리가 없을 때만 확인 후 교체)
+      const hasOther = !!state.video || state.photos.some(p => !p.demo);
+      const room = MAX_PHOTOS - state.photos.length;
+      const replace = hasOther && (!!state.video || room <= 0);
+      if (replace && !window.confirm('지금 넣어 둔 사진·영상을 데모 연출로 바꿀까요?')) return;
+      if (replace) {
+        state.photos.forEach(p => { if (p.demo !== true) URL.revokeObjectURL(p.url); });
+        if (state.video) {
+          try { state.video.el.pause(); } catch (e) { /* noop */ }
+          URL.revokeObjectURL(state.video.url);
+          state.video = null;
+        }
+        state.photos = [];
+      }
+      state.photos.push({ el: img, url: d.img, name: d.title, demo: true });
       $('#dropVeil').classList.add('hide');
       updatePhotoStrip();
       if (!state.studio.playing) draw(0);
       $('#step4').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      toast('데모 연출을 9:16에 얹었어요 · ▶ 미리보기');
+      toast(`데모 연출을 ${state.photos.length}번째 사진으로 넣었어요 · ▶ 미리보기`);
     };
     img.onerror = () => toast('데모 이미지를 불러오지 못했어요');
     img.src = d.img;
