@@ -19,7 +19,7 @@
   "prepared": 8,
   "meter": {
     "label": "말소리 · BGM 나오는 중",
-    "width": "20.8%",
+    "width": "51.4%",
     "time": "1.5 / 15.0초"
   },
   "download": {
@@ -28,7 +28,7 @@
   },
   "export_ui": {
     "btn": "🎬 15초 영상 저장 (.webm)",
-    "note": "저장 완료! 아래에서 파일을 다시 받을 수 있어요.",
+    "note": "저장 완료! 말소리·BGM까지 함께 담겼어요. 아래에서 파일을 다시 받을 수 있어요.",
     "dl": [
       "쌈둥하우스_비타민C 세럼 30ml_15초.webm"
     ]
@@ -42,31 +42,33 @@
     "video": true,
     "audio": true,
     "video_codec": "vp9 (Profile 0), yuv420p(pc, bt709/bt709/iec61966-2-1), 1080x1920, SAR 1:1 DAR 9:16, 1k tbr, 1k tbn (default)",
-    "audio_codec": "opus, 48000 Hz, stereo, fltp, start 0.033000 (default)",
-    "size": 6729022,
-    "decoded_duration": "00:00:15.03",
-    "seconds": 15.03
+    "audio_codec": "opus, 48000 Hz, stereo, fltp, start 0.019000 (default)",
+    "size": 6625530,
+    "decoded_duration": "00:00:15.02",
+    "seconds": 15.02
   },
   "loudness": {
-    "mean_volume": -17.9,
-    "max_volume": -1.9,
-    "integrated_lufs": -70.0
+    "mean_volume": -17.8,
+    "max_volume": -0.9,
+    "rms_db_full": -17.9,
+    "peak_db_full": -1.9,
+    "decoded_seconds": 14.88
   },
   "stage_rms": [
     {
       "start": 0,
       "dur": 2,
-      "mean_db": -17.4
+      "mean_db": -17.5
     },
     {
       "start": 2,
       "dur": 4,
-      "mean_db": -18.5
+      "mean_db": -18.7
     },
     {
       "start": 6,
       "dur": 6,
-      "mean_db": -17.7
+      "mean_db": -17.9
     },
     {
       "start": 12,
@@ -79,22 +81,24 @@
       "duration_header": null,
       "video": true,
       "audio": true,
-      "video_codec": "vp9 (Profile 0), yuv420p(pc, bt709/bt709/iec61966-2-1), 1080x1920, SAR 1:1 DAR 9:16, 1k tbr, 1k tbn (default)",
-      "audio_codec": "opus, 48000 Hz, stereo, fltp, start 0.022000 (default)",
-      "size": 6411774,
+      "video_codec": "vp9 (Profile 0), yuv420p(pc, bt709/bt709/iec61966-2-1), 1080x1920, SAR 1:1 DAR 9:16, 1k tbr, 1k tbn, start 0.005000 (default)",
+      "audio_codec": "opus, 48000 Hz, stereo, fltp (default)",
+      "size": 6247443,
       "decoded_duration": "00:00:14.97",
       "seconds": 14.97
     },
     "loudness": {
       "mean_volume": -18.1,
-      "max_volume": -2.4,
-      "integrated_lufs": -70.0
+      "max_volume": -2.3,
+      "rms_db_full": -18.1,
+      "peak_db_full": -2.3,
+      "decoded_seconds": 14.94
     },
     "stage_rms": [
       {
         "start": 0,
         "dur": 2,
-        "mean_db": -17.6
+        "mean_db": -17.7
       },
       {
         "start": 2,
@@ -113,30 +117,30 @@
       }
     ]
   },
-  "tail_bgm_off_db": -91.0,
-  "tail_bgm_on_db": -30.9,
+  "tail_bgm_off_db": -999.0,
+  "tail_bgm_on_db": -32.7,
   "narration_match": [
     {
       "stage": "hook",
-      "corr": 0.925,
+      "corr": 0.918,
       "lag_ms": 40,
       "clip_sec": 1.83
     },
     {
       "stage": "empathy",
-      "corr": 0.991,
+      "corr": 0.966,
       "lag_ms": 40,
       "clip_sec": 3.46
     },
     {
       "stage": "solve",
-      "corr": 0.992,
+      "corr": 0.969,
       "lag_ms": 40,
       "clip_sec": 5.09
     },
     {
       "stage": "cta",
-      "corr": 0.952,
+      "corr": 0.919,
       "lag_ms": 40,
       "clip_sec": 2.32
     }

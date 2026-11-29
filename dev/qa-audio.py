@@ -79,20 +79,23 @@ def loudness(path):
     for k in ("mean_volume", "max_volume"):
         m = re.search(k + r":\s*(-?[\d.]+) dB", err)
         out[k] = float(m.group(1)) if m else None
-    err2 = ff(["-i", path, "-af", "ebur128=peak=true", "-f", "null", "-"])
-    m = re.search(r"I:\s*(-?[\d.]+) LUFS", err2)
-    out["integrated_lufs"] = float(m.group(1)) if m else None
+    x = decode_mono(path, 48000)
+    rms = float(np.sqrt(np.mean(x * x))) if len(x) else 0.0
+    out["rms_db_full"] = round(20 * np.log10(rms) if rms > 0 else -999.0, 1)
+    out["peak_db_full"] = round(20 * np.log10(float(np.max(np.abs(x))) or 1e-12), 1) if len(x) else None
+    out["decoded_seconds"] = round(len(x) / 48000, 2)
     return out
 
 
 def per_stage_rms(path):
-    """2·4·6·3초 구간별 평균 음량 — 말소리가 그 구간에 실제로 들어갔는지."""
+    """2·4·6·3초 구간별 평균 음량 — 말소리가 그 구간에 실제로 들어갔는지.
+    (webm은 헤더에 길이가 없어 -ss 탐색이 어긋난다. 통째로 디코딩해 구간을 자른다.)"""
+    x = decode_mono(path, 48000)
     out = []
-    starts = [(0, 2), (2, 4), (6, 6), (12, 3)]
-    for s, d in starts:
-        err = ff(["-ss", str(s), "-t", str(d), "-i", path, "-af", "volumedetect", "-f", "null", "-"])
-        m = re.search(r"mean_volume:\s*(-?[\d.]+) dB", err)
-        out.append({"start": s, "dur": d, "mean_db": float(m.group(1)) if m else None})
+    for s, d in [(0, 2), (2, 4), (6, 6), (12, 3)]:
+        seg = x[int(s * 48000): int((s + d) * 48000)]
+        rms = float(np.sqrt(np.mean(seg * seg))) if len(seg) else 0.0
+        out.append({"start": s, "dur": d, "mean_db": round(20 * np.log10(rms) if rms > 0 else -999.0, 1)})
     return out
 
 
@@ -140,10 +143,13 @@ def verify_narration(path, demo_id="d1", sr=16000):
     return rows
 
 
-def rms_window(path, start, dur):
-    err = ff(["-ss", str(start), "-t", str(dur), "-i", path, "-af", "volumedetect", "-f", "null", "-"])
-    m = re.search(r"mean_volume:\s*(-?[\d.]+) dB", err)
-    return float(m.group(1)) if m else None
+def rms_window(path, start, dur, sr=48000):
+    x = decode_mono(path, sr)
+    seg = x[int(start * sr): int((start + dur) * sr)]
+    if not len(seg):
+        return None
+    rms = float(np.sqrt(np.mean(seg * seg)))
+    return round(20 * np.log10(rms) if rms > 0 else -999.0, 1)
 
 
 def main():
