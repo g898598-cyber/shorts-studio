@@ -708,3 +708,222 @@ html:not(.pin-locked) .pin-lock{display:none!important}
   .pin-card{padding:30px 20px 22px;border-radius:22px}
   .pin-title{font-size:19.5px}
 }
+
+/* ============================================================
+   v2 · 모델 만들기 · 목소리 · AI 엔진  (2026-11-29)
+   ============================================================ */
+.block.first{margin-top:0}
+
+/* ---------- 선택 칩(segmented) ---------- */
+.seg{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.seg:first-of-type{margin-top:0}
+.seg-btn{
+  cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#cddaf7;
+  padding:8px 13px;border-radius:999px;font-size:12.5px;font-weight:700;font-family:inherit;
+  transition:.16s;display:inline-flex;align-items:center;gap:6px;letter-spacing:-.01em;
+}
+.seg-btn:hover{border-color:var(--line-strong);background:rgba(120,170,255,.1);color:#fff}
+.seg-btn[aria-checked="true"]{
+  border-color:rgba(63,240,207,.7);color:#04121a;
+  background:linear-gradient(120deg,var(--neon),#57d8ff);
+  box-shadow:0 0 22px -10px var(--neon);
+}
+.seg-btn .sg-em{font-size:13px}
+
+/* ---------- 모델 스튜디오 레이아웃 ---------- */
+.model-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start}
+.model-left{min-width:0}
+.model-right{display:flex;flex-direction:column;gap:14px;min-width:0}
+.model-summary{
+  font-size:13.5px;font-weight:800;letter-spacing:-.02em;color:#eaf2ff;
+  border:1px solid rgba(63,240,207,.28);background:linear-gradient(150deg,rgba(63,240,207,.12),rgba(78,168,255,.06));
+  border-radius:12px;padding:11px 13px;line-height:1.5;
+}
+.model-summary small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:5px;letter-spacing:0}
+.model-preview{
+  position:relative;margin-top:12px;border-radius:14px;overflow:hidden;
+  border:1px solid var(--line-strong);background:#050810;
+  aspect-ratio:4/5;max-height:340px;display:flex;align-items:center;justify-content:center;
+}
+.model-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.model-preview-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--muted-2);padding:16px}
+.model-preview-empty span{font-size:30px;opacity:.75}
+.model-preview-empty p{font-size:12px;line-height:1.6}
+.model-preview-badge{
+  position:absolute;top:9px;right:9px;font-size:9px;letter-spacing:.14em;font-weight:850;
+  background:rgba(5,10,20,.78);color:#8df5e0;border:1px solid rgba(63,240,207,.5);
+  padding:3px 7px;border-radius:6px;
+}
+
+/* ---------- 프롬프트 ---------- */
+.prompt-block{margin-top:10px}
+.prompt-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.prompt-top .flag{
+  font-size:9.5px;font-weight:850;letter-spacing:.06em;color:#9fb3d8;
+  border:1px solid var(--line-strong);border-radius:5px;padding:2px 5px;background:rgba(255,255,255,.04);
+}
+.prompt-top b{font-size:11.5px;color:var(--muted);flex:1;font-weight:750}
+pre.prompt{
+  margin:0;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11.5px;line-height:1.7;
+  color:#cfe0ff;background:rgba(2,6,14,.62);border:1px solid var(--line);border-radius:10px;
+  padding:11px 12px;white-space:pre-wrap;word-break:break-word;max-height:190px;overflow:auto;
+}
+.prompt-more{margin-top:10px;border-top:1px dashed rgba(120,150,255,.16);padding-top:9px}
+.prompt-more summary{cursor:pointer;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:-.01em}
+.prompt-more summary:hover{color:var(--neon)}
+.prompt-more pre.prompt{margin-top:8px;max-height:150px}
+.prompt-nav{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.prompt-nav .note{font-size:11px}
+
+/* ---------- 데모 연출 카드 ---------- */
+.demo-cards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.demo-card{
+  cursor:pointer;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(0,0,0,.28);
+  transition:.18s;padding:0;text-align:left;color:var(--txt);font-family:inherit;position:relative;
+}
+.demo-card:hover{transform:translateY(-3px);border-color:rgba(63,240,207,.6);box-shadow:0 16px 34px -22px rgba(63,240,207,.9)}
+.demo-card[aria-pressed="true"]{border-color:rgba(63,240,207,.85);box-shadow:0 0 24px -10px var(--neon)}
+.demo-card .dc-img{display:block;aspect-ratio:9/16;width:100%;object-fit:cover;background:#0a1020}
+.demo-card .dc-cap{display:block;padding:8px 9px 9px}
+.demo-card .dc-title{display:block;font-size:11.5px;font-weight:800;letter-spacing:-.02em;line-height:1.35}
+.demo-card .dc-meta{display:block;font-size:9.5px;color:var(--muted-2);margin-top:3px;line-height:1.4}
+.demo-card .dc-go{
+  position:absolute;top:7px;right:7px;font-size:9px;font-weight:800;letter-spacing:.04em;
+  background:rgba(5,10,20,.8);border:1px solid rgba(63,240,207,.45);color:#8df5e0;
+  padding:2px 6px;border-radius:6px;opacity:0;transition:.16s;
+}
+.demo-card:hover .dc-go,.demo-card[aria-pressed="true"] .dc-go{opacity:1}
+
+/* ---------- 목소리 ---------- */
+.voice-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.voice-left{display:flex;flex-direction:column;gap:16px;min-width:0}
+.voice-right{display:flex;flex-direction:column;gap:14px;min-width:0}
+.voices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.voice{
+  display:flex;flex-direction:column;gap:5px;text-align:left;cursor:pointer;font-family:inherit;
+  border:1px solid var(--line);border-radius:14px;padding:13px 14px;color:var(--txt);
+  background:rgba(255,255,255,.028);transition:.18s;position:relative;
+}
+.voice .v-top{display:flex;align-items:center;gap:8px}
+.voice .v-emoji{font-size:17px}
+.voice .v-name{font-size:13px;font-weight:800;letter-spacing:-.02em}
+.voice .v-desc{font-size:11px;color:var(--muted-2);line-height:1.45}
+.voice .v-play{
+  position:absolute;right:10px;bottom:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+  color:var(--muted);width:28px;height:28px;border-radius:9px;cursor:pointer;font-size:11px;
+}
+.voice .v-play:hover{color:var(--neon);border-color:rgba(63,240,207,.5)}
+.voice:hover{border-color:var(--line-strong);background:rgba(120,170,255,.08)}
+.voice[aria-checked="true"]{
+  border-color:rgba(63,240,207,.65);
+  background:linear-gradient(160deg,rgba(63,240,207,.16),rgba(78,168,255,.1));
+  box-shadow:0 0 26px -12px var(--neon);
+}
+.voice[aria-checked="true"] .v-desc{color:#bcd2f0}
+.voice-sys .set{gap:6px;max-width:420px}
+select#voiceSys{
+  width:100%;background:rgba(4,8,18,.7);border:1px solid var(--line-strong);color:var(--txt);
+  border-radius:11px;padding:11px 12px;font-size:13px;font-family:inherit;font-weight:600;outline:none;
+}
+select#voiceSys:focus{border-color:rgba(63,240,207,.6);box-shadow:0 0 0 3px rgba(63,240,207,.12)}
+.voice-sample{
+  font-size:13.5px;line-height:1.65;font-weight:650;color:#e4ecff;
+  border-left:3px solid var(--neon);padding:4px 0 4px 12px;margin:2px 0 0;word-break:keep-all;
+}
+.voice-btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.voice-btns .btn.primary{flex:1 1 190px}
+.prosody{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prosody .pr{
+  border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:rgba(0,0,0,.22);
+  border-left:3px solid var(--pc,var(--neon));
+}
+.prosody .pr b{display:block;font-size:11.5px;color:var(--pc,var(--neon));letter-spacing:-.01em}
+.prosody .pr span{display:block;font-size:10.5px;color:var(--muted);margin-top:3px}
+.prosody .pr i{display:block;font-style:normal;font-size:9.5px;color:var(--muted-2);margin-top:2px;letter-spacing:.02em}
+
+/* ---------- AI 엔진 카드 ---------- */
+.engine-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.engine{
+  border:1px solid var(--line);border-radius:16px;padding:15px;background:linear-gradient(165deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+  display:flex;flex-direction:column;gap:9px;min-width:0;
+}
+.engine-top{display:flex;align-items:center;gap:9px}
+.engine-emoji{font-size:19px}
+.engine-name{font-size:14.5px;font-weight:850;letter-spacing:-.03em}
+.engine-tag{font-size:11px;color:var(--muted);line-height:1.5;min-height:32px}
+.engine-guide{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.engine-guide li{font-size:10.8px;color:#c3d3ee;line-height:1.5;padding-left:12px;position:relative}
+.engine-guide li::before{content:"·";position:absolute;left:2px;color:var(--neon)}
+.engine-btns{display:flex;gap:7px;margin-top:auto;padding-top:4px}
+.engine-btns .btn{flex:1;padding:9px 10px;font-size:11.5px}
+
+/* ---------- 주문서 ---------- */
+.order-box{
+  margin-top:16px;border:1px solid rgba(139,92,255,.34);border-radius:16px;padding:15px;
+  background:linear-gradient(150deg,rgba(139,92,255,.14),rgba(78,168,255,.06));
+}
+.order-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+.order-head h2{font-size:16px;font-weight:850;letter-spacing:-.03em}
+.order-btns{margin:12px 0}
+.order-preview{max-height:240px;background:rgba(2,6,14,.72)}
+
+/* ---------- 정직 고지 ---------- */
+.honest{
+  margin-top:14px;border:1px solid rgba(78,168,255,.34);background:rgba(78,168,255,.08);
+  color:#cfe0ff;border-radius:13px;padding:12px 14px;font-size:12px;line-height:1.65;
+}
+.honest b{color:#9ccbff}
+
+/* ---------- 반응형 ---------- */
+@media (max-width:1120px){
+  .demo-cards{grid-template-columns:repeat(3,1fr)}
+  .engine-grid{grid-template-columns:1fr}
+  .model-grid{grid-template-columns:1fr}
+  .model-preview{max-height:300px}
+}
+@media (max-width:900px){
+  .voice-grid{grid-template-columns:1fr}
+  .voices{grid-template-columns:1fr 1fr}
+  .prosody{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  .demo-cards{grid-template-columns:repeat(2,1fr)}
+  .voices{grid-template-columns:1fr}
+  .prosody{grid-template-columns:1fr}
+  .model-preview{max-height:260px}
+  .voice-btns .btn{flex:1 1 100%}
+  .engine-btns{flex-wrap:wrap}
+  .engine-btns .btn{flex:1 1 100%}
+}
+
+/* v2 · 단계별 듣기 버튼 */
+.stage-voice{margin-left:auto}
+.stage-copy{margin-left:0}
+.stage.speaking{outline:1px solid rgba(63,240,207,.55);box-shadow:0 0 26px -14px var(--neon)}
+.stage.speaking .stage-label{text-shadow:0 0 16px currentColor}
+
+/* v2 보정 — 숨김 상태 · 9:16 미리보기 · 프롬프트 2단 */
+.model-preview-empty[hidden],
+#modelPreviewImg[hidden],
+#modelPreviewBadge[hidden]{display:none!important}
+.model-preview{
+  height:min(360px,52vh);width:auto;aspect-ratio:9/16;margin:12px auto 0;
+  max-height:none;max-width:none;
+}
+.prompt-panel{margin-top:16px}
+.prompt-duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.prompt-duo .prompt-block{margin-top:0}
+.prompt-duo pre.prompt{max-height:210px;min-height:150px}
+@media (max-width:900px){
+  .prompt-duo{grid-template-columns:1fr}
+  .model-preview{height:min(320px,48vh)}
+}
+
+/* v2 · 왼쪽 칼럼 보조 팁 */
+.model-tip{
+  margin-top:16px;border:1px solid rgba(120,170,255,.2);border-radius:13px;padding:12px 14px;
+  background:linear-gradient(150deg,rgba(78,168,255,.09),rgba(139,92,255,.05));
+}
+.model-tip b{display:block;font-size:11.5px;color:#cfe0ff;letter-spacing:-.01em;margin-bottom:6px}
+.model-tip ol{margin:0;padding-left:16px;font-size:11.3px;color:#b9c8e6;line-height:1.75}
+.model-tip ol b{display:inline;color:#fff;font-size:11.3px;margin:0}

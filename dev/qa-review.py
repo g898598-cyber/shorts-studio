@@ -87,6 +87,14 @@ def make_photos():
     return paths
 
 
+def unlock(page):
+    """입장 코드(PIN) 잠금 해제 — 검수 전용"""
+    if page.evaluate("document.documentElement.classList.contains('pin-locked')"):
+        page.fill("#pinInput", "1124")
+        page.wait_for_timeout(900)
+    return page.evaluate("!document.documentElement.classList.contains('pin-locked')")
+
+
 def sig(page):
     return page.evaluate("""() => {
       const c = document.getElementById('stage');
@@ -126,6 +134,7 @@ def main():
         page.on("pageerror", lambda e: perrs.append(str(e)))
         page.goto(URL, wait_until="networkidle")
         page.wait_for_timeout(800)
+        R["pc_unlocked"] = unlock(page)
 
         R["fonts"] = page.evaluate("document.fonts ? document.fonts.status : 'n/a'")
         R["pc_overflow"] = page.evaluate("({sw: document.documentElement.scrollWidth, iw: window.innerWidth, bh: document.body.scrollHeight})")
@@ -243,6 +252,7 @@ def main():
         mp.on("pageerror", lambda e: mperr.append(str(e)))
         mp.goto(URL, wait_until="networkidle")
         mp.wait_for_timeout(800)
+        R["mobile_unlocked"] = unlock(mp)
         R["mobile_overflow"] = mp.evaluate("({sw: document.documentElement.scrollWidth, iw: window.innerWidth, bh: document.body.scrollHeight})")
         mp.fill("#productName", "겨울 방풍비닐")
         mp.click("#generateBtn")

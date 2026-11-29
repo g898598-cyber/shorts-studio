@@ -363,11 +363,14 @@
     script: null,
     photos: [],
     video: null,
+    model: { gender: 'f', age: '30', space: 'kitchen', pose: 'hold', style: 'real', camIdx: 0, demoId: null },
+    voice: { key: 'host', sys: '' },
     studio: {
       subs: ['', '', '', ''],
       badge: '오늘의 꿀템',
       logo: SSAMDUNG.brand,
       showLogo: true, showBadge: true, audio: true, zoom: true,
+      vignette: true, anim: true,
       playing: false, exporting: false, time: 0
     }
   };
@@ -599,6 +602,7 @@
       `톤: ${TONES.find(x => x.key === state.tone).name}`,
       `브랜드: ${brand}`,
       `영상: 9:16 · 15초 · 브랜드 로고 포함`,
+      ...techLines(),
       `제목: ${t.title}`,
       '',
       '설명문:',
@@ -720,6 +724,7 @@
           <span class="stage-no">${i + 1}</span>
           <span class="stage-label">${st.label}</span>
           <span class="stage-time">${st.time} · ${st.sec}초</span>
+          <button class="icon-btn stage-voice" type="button" title="이 단계를 고른 목소리로 듣기" aria-label="${st.label} 듣기">🔊</button>
           <button class="icon-btn stage-copy" type="button" title="이 단계 복사">⧉</button>
         </div>
         <p class="stage-say">${escapeHtml(st.say)}</p>
@@ -727,6 +732,7 @@
       d.querySelector('.stage-copy').addEventListener('click', () => {
         copyText(`${st.label} (${st.time})\n말할 대사: ${st.say}\n화면 자막: ${st.on}`, `${st.label} 복사`);
       });
+      d.querySelector('.stage-voice').addEventListener('click', () => speakStage(i));
       box.appendChild(d);
     });
 
@@ -778,6 +784,10 @@
     state.script = buildScript();
     updateKeywords();
     renderScript();
+    syncModelProduct();
+    syncVoiceUI();
+    updateModelPrompt();
+    updateOrderPreview();
     if (!fromPreset) {
       toast('4단계 대본이 나왔어요! 아래에서 확인하세요');
       if (window.innerWidth < 900) $('#step3').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -859,19 +869,27 @@
     return { x: (W - w) / 2 + (panX || 0), y: (H - h) / 2 + (panY || 0), w, h };
   }
 
+  /* 시네마틱 줌 · 패닝 (사진 순서마다 다른 무빙) */
+  const MOVES = [
+    { z: [1.05, 1.17], x: [-16, 16], y: [8, -8] },
+    { z: [1.17, 1.06], x: [18, -14], y: [-10, 10] },
+    { z: [1.06, 1.16], x: [-8, 8], y: [22, -22] },
+    { z: [1.16, 1.05], x: [10, -18], y: [-6, 14] }
+  ];
+
   function drawPhoto(p, local, idx, alpha) {
     const img = p.el;
     if (!img.complete || !img.naturalWidth) return;
     const zoomOn = state.studio.zoom;
-    let zoom = 1;
-    let panX = 0;
+    let zoom = 1, panX = 0, panY = 0;
     if (zoomOn) {
-      const dir = idx % 2 === 0 ? 1 : -1;
-      const eased = local * local * (3 - 2 * local);
-      zoom = 1.05 + 0.11 * (dir > 0 ? eased : 1 - eased + 0.0);
-      panX = dir * (eased - 0.5) * 46;
+      const mv = MOVES[idx % MOVES.length];
+      const e = local * local * (3 - 2 * local);
+      zoom = mv.z[0] + (mv.z[1] - mv.z[0]) * e;
+      panX = mv.x[0] + (mv.x[1] - mv.x[0]) * e;
+      panY = mv.y[0] + (mv.y[1] - mv.y[0]) * e;
     }
-    const r = coverRect(img.naturalWidth, img.naturalHeight, zoom, panX, 0);
+    const r = coverRect(img.naturalWidth, img.naturalHeight, zoom, panX, panY);
     ctx.save();
     if (alpha != null) ctx.globalAlpha = alpha;
     try { ctx.drawImage(img, r.x, r.y, r.w, r.h); } catch (e) { /* 아직 준비 안 됨 */ }
@@ -944,6 +962,16 @@
     ctx.fillStyle = bot;
     ctx.fillRect(0, H - 860, W, 860);
 
+    // 비네팅 — 가장자리를 눌러 시선을 가운데로
+    if (st.vignette) {
+      const vg = ctx.createRadialGradient(W / 2, H * 0.46, H * 0.16, W / 2, H * 0.5, H * 0.8);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(0.62, 'rgba(0,0,0,.06)');
+      vg.addColorStop(1, 'rgba(0,0,0,.38)');
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, W, H);
+    }
+
     // 로고
     if (st.showLogo && (st.logo || '').trim()) {
       const label = st.logo.trim();
@@ -1003,45 +1031,85 @@
     const lineH = Math.round(fit.size * 1.21);
     const ty = H - 500 - ((lines.length - 1) * lineH) / 2;
 
+    // 단계가 바뀐 뒤 흠러가는 시간 (애니메이션 기준)
+    const sLocal = Math.max(0, t - cur.start);
+    const easeOut = (x) => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+    const animOn = st.anim;
+
+    // 4단계 진척 배지 (단계마다 그 색)
     ctx.save();
+    let pipX = 96;
+    const pipIn = animOn ? easeOut(sLocal / 0.3) : 1;
+    STAGE_META.forEach((m, i) => {
+      const isOn = i === cur.i;
+      const w = isOn ? 52 : 20;
+      ctx.globalAlpha = (0.34 + 0.66 * pipIn) * (isOn ? 1 : 0.5);
+      ctx.fillStyle = STAGE_COLOR[m.key];
+      roundRect(ctx, pipX, ty - 156, w, 9, 4.5);
+      ctx.fill();
+      pipX += w + 8;
+    });
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    // 단계 라벨 배지 — 왼쪽에서 살짝 들어오며 등장
+    ctx.save();
+    ctx.globalAlpha = animOn ? easeOut(sLocal / 0.34) : 1;
+    const lx = 96 - (animOn ? (1 - easeOut(sLocal / 0.34)) * 24 : 0);
     ctx.font = '850 34px "Pretendard Variable",Pretendard,sans-serif';
     const lw = ctx.measureText(meta.label).width + 46;
     ctx.fillStyle = color;
-    roundRect(ctx, 96, ty - 118, lw, 54, 15);
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 26;
+    roundRect(ctx, lx, ty - 118, lw, 54, 15);
     ctx.fill();
+    ctx.shadowBlur = 0;
     ctx.fillStyle = '#04121a';
     ctx.textBaseline = 'middle';
-    ctx.fillText(meta.label, 96 + 23, ty - 90);
+    ctx.fillText(meta.label, lx + 23, ty - 90);
     ctx.restore();
 
+    // 고대비 자막 — 줄마다 시간차를 두고 아래에서 올라오며 등장
     ctx.save();
     ctx.font = font;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
     lines.forEach((ln, i) => {
-      const y = ty + i * lineH;
-      ctx.strokeStyle = 'rgba(2,5,12,.84)';
-      ctx.lineWidth = 18;
+      const ap = animOn ? easeOut((sLocal - i * 0.07) / 0.4) : 1;
+      if (ap <= 0.01) return;
+      const y = ty + i * lineH + (animOn ? (1 - ap) * 34 : 0);
+      ctx.globalAlpha = Math.min(1, ap * 1.2);
+      ctx.strokeStyle = 'rgba(2,5,12,.9)';
+      ctx.lineWidth = 22;
+      ctx.strokeText(ln, 96, y);
+      ctx.strokeStyle = 'rgba(2,5,12,.55)';
+      ctx.lineWidth = 30;
       ctx.strokeText(ln, 96, y);
       ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(0,0,0,.6)';
-      ctx.shadowBlur = 22;
-      ctx.shadowOffsetY = 4;
+      ctx.shadowColor = 'rgba(0,0,0,.65)';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 5;
       ctx.fillText(ln, 96, y);
       ctx.shadowBlur = 0;
       ctx.shadowOffsetY = 0;
     });
+    ctx.globalAlpha = 1;
     ctx.restore();
 
-    // CTA 스트립
-    if (meta.key === 'cta') {
-      const txt = (state.ctaText || `프로필 링크 → ${state.brand}`).slice(0, 26);
+    // CTA 스트립 — 자막과 같은 문구면 한 번만 보여 준다
+    const norm = (s) => String(s || '').replace(/\s+/g, '');
+    const ctaTextNow = state.ctaText || `프로필 링크 → ${state.brand}`;
+    const ctaDup = meta.key === 'cta' && norm(line) === norm(ctaTextNow);
+    if (meta.key === 'cta' && !ctaDup) {
+      const txt = ctaTextNow.slice(0, 26);
       ctx.save();
       const cfit = fitText(txt, W - 150, 1, [38, 34, 30, 26, 22], '800');
       ctx.font = cfit.font;
       const tw = ctx.measureText(cfit.lines[0]).width;
-      const bw = tw + 66, bx = (W - bw) / 2, by = H - 306;
+      const cPop = animOn ? easeOut((sLocal - 0.08) / 0.42) : 1;
+      const bw = tw + 66, bx = (W - bw) / 2, by = H - 306 + (animOn ? (1 - cPop) * 26 : 0);
+      ctx.globalAlpha = Math.min(1, cPop * 1.2);
       const g = ctx.createLinearGradient(bx, by, bx + bw, by + 94);
       g.addColorStop(0, '#3ff0cf');
       g.addColorStop(1, '#4ea8ff');
@@ -1445,7 +1513,10 @@
     tags: () => state.script ? state.script.tags : '',
     caption: () => state.script ? state.script.caption : '',
     script: () => state.script ? state.script.stages.map((s, i) => `${i + 1}. ${s.label} (${s.time})\n말할 대사: ${s.say}\n화면 자막: ${s.on}`).join('\n\n') : '',
-    request: () => state.script ? state.script.request : ''
+    request: () => state.script ? state.script.request : '',
+    order: () => buildAiOrder(),
+    promptEn: () => buildModelPrompt().en,
+    promptKo: () => buildModelPrompt().ko
   };
 
   function wireCopy() {
@@ -1622,10 +1693,697 @@
   }
 
   /* ============================================================
+     v2 · 모델 만들기 스튜디오 (가상 쇼호스트 · 제품 연출)
+     ============================================================ */
+  const MODEL_GENDER = [
+    { key: 'f', label: '여성', em: '👩', en: 'woman', pron: 'her', look: 'soft natural makeup, cream knit top or blouse' },
+    { key: 'm', label: '남성', em: '👨', en: 'man', pron: 'his', look: 'clean grooming, charcoal merino knit or a crisp shirt' }
+  ];
+  const MODEL_AGE = [
+    { key: '20', label: '20대', en: 'mid-20s', hair: 'long dark hair' },
+    { key: '30', label: '30대', en: 'early 30s', hair: 'shoulder-length dark hair' },
+    { key: '40', label: '40대', en: 'early 40s', hair: 'hair tied back neatly' },
+    { key: '50', label: '50대', en: 'early 50s', hair: 'short natural dark hair' }
+  ];
+  const MODEL_SPACE = [
+    { key: 'kitchen', label: '모던 주방', em: '🍳', en: 'a bright modern Korean kitchen with matte beige cabinets, a stone countertop and a window with soft daylight', kr: '밝은 모던 주방(베이지 수납장·돌 상판)' },
+    { key: 'living', label: '거실', em: '🛋️', en: 'a warm minimal Korean living room with a linen sofa, light oak floor and soft afternoon light', kr: '따뜻한 거실(린넨 소파·오크 바닥)' },
+    { key: 'bath', label: '욕실', em: '🛁', en: 'a clean modern bathroom with white matte tiles, a glass shelf and soft diffused light', kr: '깨끗한 욕실(흰 타일·유리 선반)' },
+    { key: 'cafe', label: '카페', em: '☕', en: 'a cozy specialty cafe with wooden tables, warm pendant lights and blurred shelves behind', kr: '아늑한 카페(원목 테이블·펜던트 조명)' },
+    { key: 'studio', label: '스튜디오', em: '🎬', en: 'a seamless warm-grey studio backdrop with a soft gradient and a gentle floor shadow', kr: '단색 스튜디오 배경(따뜻한 회색)' }
+  ];
+  const MODEL_POSE = [
+    { key: 'hold', label: '제품 들고 정면', en: 'holding the product up at chest height toward the camera, looking into the lens with a friendly expression', kr: '제품을 가슴 높이로 들고 카메라를 보며 미소' },
+    { key: 'use', label: '사용 장면', en: 'actively using the product with both hands in frame, focused on the action', kr: '제품을 실제로 쓰는 장면(두 손이 화면에)' },
+    { key: 'table', label: '테이블 위 연출', en: 'presenting the product with both hands on a table, product in sharp focus in the foreground', kr: '테이블 위에 두 손으로 제품을 보여 주는 연출' },
+    { key: 'closeup', label: '손·제품 클로즈업', en: 'tight close-up of the hands holding the product, product shape and texture in razor-sharp focus', kr: '손과 제품만 크게 잡은 클로즈업' }
+  ];
+  const MODEL_STYLE = [
+    { key: 'real', label: '한국 실사', en: 'ultra-photorealistic Korean commercial photography, natural skin texture with visible pores and fine hair, no beauty filter, no plastic skin', kr: '한국 실사 사진 톤(피부 결·모공 그대로, 보정 최소)' },
+    { key: 'ad', label: '광고 커머셜', en: 'high-end Korean TV commercial look, glossy controlled highlights, crisp product lighting, premium brand feel', kr: '고급 광고 커머셜 톤(윤기·제품 조명 강조)' },
+    { key: 'daily', label: '내추럴 데일리', en: 'candid lifestyle photography, natural daylight, documentary honesty, slightly soft contrast', kr: '자연스러운 일상 다큐 톤(부드러운 대비)' }
+  ];
+  const CAMERA_MOVES = [
+    { en: 'slow dolly-in push toward the subject', kr: '천천히 다가가는 돌리인' },
+    { en: 'gentle 15-degree arc orbit around the subject', kr: '15도 아크 궤도 회전' },
+    { en: 'slow vertical tilt from the product up to the face', kr: '제품에서 얼굴로 천천히 틸트업' },
+    { en: 'subtle handheld push-in with natural micro-movement', kr: '미세한 핸드헬드 푸시인' }
+  ];
+  /* 앱에 내장한 AI 생성 데모 연출 (실존 인물 아님) */
+  const DEMO_MODELS = [
+    { id: 'd1', img: 'assets/models/demo1.jpg', title: '30대 여성 · 세럼', meta: '모던 주방 · 정면', product: '비타민C 세럼 30ml', gender: 'f', age: '30', space: 'kitchen', pose: 'hold', style: 'real' },
+    { id: 'd2', img: 'assets/models/demo2.jpg', title: '40대 여성 · 니트', meta: '거실 · 사용 장면', product: '주누하우스 아동 넥워머', gender: 'f', age: '40', space: 'living', pose: 'use', style: 'daily' },
+    { id: 'd3', img: 'assets/models/demo3.jpg', title: '30대 남성 · 텀블러', meta: '카페 · 정면', product: '스테인리스 텀블러 500ml', gender: 'm', age: '30', space: 'cafe', pose: 'hold', style: 'ad' },
+    { id: 'd4', img: 'assets/models/demo4.jpg', title: '20대 여성 · 크림', meta: '욕실 · 정면', product: '수분 크림 50ml', gender: 'f', age: '20', space: 'bath', pose: 'hold', style: 'real' },
+    { id: 'd5', img: 'assets/models/demo5.jpg', title: '50대 여성 · 참기름', meta: '주방 · 두 손', product: '국산 참기름 180ml', gender: 'f', age: '50', space: 'kitchen', pose: 'table', style: 'real' },
+    { id: 'd6', img: 'assets/models/demo6.jpg', title: '손·제품 클로즈업', meta: '거실 · 클로즈업', product: '세럼 30ml', gender: 'f', age: '30', space: 'living', pose: 'closeup', style: 'ad' }
+  ];
+
+  const pickByKey = (list, key) => list.find(x => x.key === key) || list[0];
+
+  /* 헤어는 성별·연령에 맞게 (남성에게 '어깨 길이 흑발'이 붙지 않도록) */
+  function hairFor(gender, age) {
+    if (gender.key === 'm') {
+      return age.key === '50'
+        ? { en: 'short neat dark hair with a little grey at the sides', kr: '짧고 단정한 흑발(옆머리에 약간의 흰머리)' }
+        : { en: 'clean short dark hair', kr: '짧고 단정한 흑발' };
+    }
+    const map = {
+      '20': { en: 'long dark hair', kr: '긴 흑발' },
+      '30': { en: 'shoulder-length dark hair', kr: '어깨 길이 흑발' },
+      '40': { en: 'hair tied back neatly', kr: '깔끔하게 묶은 머리' },
+      '50': { en: 'short natural dark hair', kr: '짧은 자연스러운 흑발' }
+    };
+    return map[age.key] || map['30'];
+  }
+
+  function currentModel() {
+    const gender = pickByKey(MODEL_GENDER, state.model.gender);
+    const age = pickByKey(MODEL_AGE, state.model.age);
+    return {
+      gender, age,
+      hair: hairFor(gender, age),
+      space: pickByKey(MODEL_SPACE, state.model.space),
+      pose: pickByKey(MODEL_POSE, state.model.pose),
+      style: pickByKey(MODEL_STYLE, state.model.style),
+      cam: CAMERA_MOVES[state.model.camIdx % CAMERA_MOVES.length]
+    };
+  }
+
+  function modelProductName() {
+    const el = $('#modelProduct');
+    const v = el ? el.value.trim() : '';
+    return v || state.name.trim() || '상품';
+  }
+
+  /* STEP 1 상품명이 바뀌면 모델 스튜디오 상품칸도 따라간다 (직접 고친 값은 유지) */
+  let lastModelProduct = '';
+  function syncModelProduct() {
+    const el = $('#modelProduct');
+    if (!el) return;
+    const cur = el.value.trim();
+    if (!cur || cur === lastModelProduct) el.value = state.name || '';
+    lastModelProduct = el.value.trim();
+  }
+
+  function buildModelPrompt() {
+    const m = currentModel();
+    const product = modelProductName();
+    const en = [
+      'Vertical 9:16 ultra-photorealistic short-form commercial video, 5 seconds, loop-friendly ending.',
+      `Subject: a Korean ${m.gender.en} in ${m.gender.pron} ${m.age.en}, ${m.hair.en}, ${m.gender.look}, ${m.pose.en}.`,
+      `Product: ${product} — rendered as a clean unbranded pack of the same shape and colour (the real label is composited later in editing).`,
+      `Setting: ${m.space.en}.`,
+      `Style: ${m.style.en}.`,
+      'Lighting: soft large window key light from the left, gentle rim light, warm practical background bokeh, no harsh shadows, no on-camera flash.',
+      `Camera: ${m.cam.en}, 35mm lens at f/2.0, shallow depth of field, slow and steady movement.`,
+      'Colour: cinematic teal-and-amber grade, natural skin tones, subtle film grain, never oversaturated.',
+      'Quality: 4K, 8K detail, HDR, tack-sharp eyes and product, clean natural hands.',
+      'Motion: minimal — only gentle breath, blink and micro camera move so the face never warps.'
+    ].join('\n');
+
+    const ko = [
+      '9:16 세로 · 초실사 쇼츠용 영상, 5초, 끝이 자연스럽게 이어지는 구성.',
+      `인물: 한국인 ${m.age.label} ${m.gender.label}. ${m.hair.kr}, ${m.gender.label === '여성' ? '자연스러운 메이크업, 크림색 니트 또는 블라우스' : '단정한 인상, 차콜 니트 또는 셔츠'}, ${m.pose.kr}.`,
+      `제품: ${product} — 같은 모양·색의 무지(라벨 없는) 패키지로 표현. 실제 라벨은 편집에서 합성.`,
+      `배경: ${m.space.kr}.`,
+      `스타일: ${m.style.kr}.`,
+      '조명: 왼쪽 큰 창에서 들어오는 부드러운 키 라이트, 은은한 림 라이트, 배경 보케(따뜻한 실내등), 강한 그림자·직광 금지.',
+      `카메라: ${m.cam.kr}, 35mm 렌즈 f/2.0, 얕은 심도, 느리고 안정된 움직임.`,
+      '색감: 시네마틱 틸-앤-앰버 그레이딩, 자연스러운 피부톤, 미세한 필름 그레인, 과채도 금지.',
+      '품질: 4K, 8K 디테일, HDR, 눈과 제품에 정확한 초점, 손가락 자연스럽게.',
+      '움직임: 최소 — 가벼운 호흡·눈깜빡임·미세한 카메라 무빙만. 얼굴 왜곡 금지.'
+    ].join('\n');
+
+    const extra = [
+      '[카메라 무빙 후보]',
+      ...CAMERA_MOVES.map((c, i) => `${i + 1}. ${c.en}  /  ${c.kr}`),
+      '',
+      '[조명 키워드]',
+      'soft window key light, gentle rim light, warm practical bokeh, no harsh shadows, no on-camera flash',
+      '',
+      '[실사 강조 키워드]',
+      'natural skin texture, visible pores, fine hair, 35mm, f/2.0, ARRI Alexa look, cinematic grade, 4K HDR',
+      '',
+      '[네거티브 프롬프트]',
+      'text, subtitles, watermark, logo, extra fingers, deformed hands, plastic skin, waxy face, cartoon, illustration, low resolution, oversaturated, duplicated limbs, mirror reflection'
+    ].join('\n');
+
+    return { en, ko, extra, cam: m.cam, product };
+  }
+
+  function modelSummaryText() {
+    const m = currentModel();
+    return `${m.age.label} ${m.gender.label} · ${m.style.label} · ${m.space.label} · ${m.pose.label}`;
+  }
+
+  function updateModelPrompt() {
+    const p = buildModelPrompt();
+    const set = (sel, val) => { const el = $(sel); if (el) el.textContent = val; };
+    set('#promptEn', p.en);
+    set('#promptKo', p.ko);
+    set('#promptExtra', p.extra);
+    const sum = $('#modelSummary');
+    if (sum) {
+      sum.innerHTML = `${escapeHtml(modelSummaryText())}<small>${escapeHtml(p.product)} · 카메라 ${escapeHtml(p.cam.kr)}</small>`;
+    }
+    const lab = $('#camLabel');
+    if (lab) lab.textContent = p.cam.kr;
+  }
+
+  function renderModelChips() {
+    const groups = [
+      ['#modelGender', MODEL_GENDER, 'gender'],
+      ['#modelAge', MODEL_AGE, 'age'],
+      ['#modelSpace', MODEL_SPACE, 'space'],
+      ['#modelPose', MODEL_POSE, 'pose'],
+      ['#modelStyle', MODEL_STYLE, 'style']
+    ];
+    groups.forEach(([sel, list, group]) => {
+      const box = $(sel);
+      if (!box) return;
+      box.innerHTML = '';
+      list.forEach(it => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'seg-btn';
+        b.dataset.group = group;
+        b.dataset.key = it.key;
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', String(it.key === state.model[group]));
+        b.innerHTML = (it.em ? `<span class="sg-em" aria-hidden="true">${it.em}</span>` : '') + escapeHtml(it.label);
+        box.appendChild(b);
+      });
+    });
+  }
+
+  function renderDemoCards() {
+    const box = $('#demoCards');
+    if (!box) return;
+    box.innerHTML = '';
+    DEMO_MODELS.forEach(d => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'demo-card';
+      b.dataset.demo = d.id;
+      b.setAttribute('aria-pressed', String(state.model.demoId === d.id));
+      b.innerHTML = `
+        <img class="dc-img" src="${d.img}" alt="${escapeHtml(d.title)} 데모 연출" loading="lazy" />
+        <span class="dc-cap">
+          <span class="dc-title">${escapeHtml(d.title)}</span>
+          <span class="dc-meta">${escapeHtml(d.meta)}</span>
+        </span>
+        <span class="dc-go">적용</span>`;
+      b.addEventListener('click', () => applyDemo(d.id));
+      box.appendChild(b);
+    });
+  }
+
+  function showModelPreview(d) {
+    const img = $('#modelPreviewImg');
+    const empty = $('#modelPreviewEmpty');
+    const badge = $('#modelPreviewBadge');
+    if (!img) return;
+    if (!d) {
+      img.hidden = true;
+      img.removeAttribute('src');
+      if (empty) empty.hidden = false;
+      if (badge) badge.hidden = true;
+      return;
+    }
+    img.src = d.img;
+    img.alt = `${d.title} 데모 연출`;
+    img.hidden = false;
+    if (empty) empty.hidden = true;
+    if (badge) { badge.hidden = false; badge.textContent = 'DEMO · AI'; }
+  }
+
+  function applyDemo(id) {
+    const d = DEMO_MODELS.find(x => x.id === id);
+    if (!d) return;
+    state.model.gender = d.gender;
+    state.model.age = d.age;
+    state.model.space = d.space;
+    state.model.pose = d.pose;
+    state.model.style = d.style;
+    state.model.demoId = d.id;
+    const el = $('#modelProduct');
+    if (el) {
+      const cur = el.value.trim();
+      const auto = cur === '' || cur === lastModelProduct || cur === state.name.trim();
+      if (auto) el.value = d.product;
+      lastModelProduct = el.value.trim();
+    }
+    renderModelChips();
+    $$('.demo-card').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.demo === d.id)));
+    showModelPreview(d);
+    updateModelPrompt();
+    updateOrderPreview();
+    saveV2();
+    toast(`'${d.title}' 연출을 적용했어요`);
+  }
+
+  function demoToStudio() {
+    const d = DEMO_MODELS.find(x => x.id === state.model.demoId);
+    if (!d) { toast('먼저 아래 데모 연출 카드를 하나 골라 주세요'); return; }
+    const img = new Image();
+    img.onload = () => {
+      state.photos.forEach(p => { if (p.demo !== true) URL.revokeObjectURL(p.url); });
+      if (state.video) { try { state.video.el.pause(); } catch (e) {} state.video = null; }
+      state.photos = [{ el: img, url: d.img, name: d.title, demo: true }];
+      $('#dropVeil').classList.add('hide');
+      updatePhotoStrip();
+      if (!state.studio.playing) draw(0);
+      $('#step4').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      toast('데모 연출을 9:16에 얹었어요 · ▶ 미리보기');
+    };
+    img.onerror = () => toast('데모 이미지를 불러오지 못했어요');
+    img.src = d.img;
+    img.alt = d.title;
+  }
+
+  /* ============================================================
+     v2 · 목소리 선택 & 미리듣기 (Web Speech API)
+     ============================================================ */
+  const VOICES = [
+    { key: 'host', name: '청명한 여성 쇼호스트', em: '🎙️', desc: '맑고 또렷한 광고 톤', pitch: 1.12, rate: 1.02, sample: '오늘 소개할 템, 딱 하나만 고르라면 이겁니다.' },
+    { key: 'narrator', name: '밝은 남성 내레이터', em: '🎧', desc: '신뢰감 있는 정보 전달', pitch: 0.9, rate: 0.98, sample: '같은 값이면 뭘 사야 할지, 기준만 정리해 드릴게요.' },
+    { key: 'mom', name: '차분한 30대 주부', em: '🍲', desc: '공감 가는 살림 톤', pitch: 0.98, rate: 0.92, sample: '주부로 살면서 산 물건 중에, 진짜 손이 가는 것만 모았어요.' },
+    { key: 'shortform', name: '경쾌한 20대 숏폼톤', em: '⚡', desc: '빠르고 통통 튀는 톤', pitch: 1.22, rate: 1.16, sample: '이거 하나 알고 나면, 예전으로 못 돌아갑니다!' }
+  ];
+  const STAGE_TONE = {
+    hook: { label: '빠르게 · 높게', rate: 1.08, pitch: 0.07, color: '#ff4d8d' },
+    empathy: { label: '느리게 · 낮게', rate: 0.94, pitch: -0.03, color: '#ff9f43' },
+    solve: { label: '또박또박', rate: 0.98, pitch: 0, color: '#4ea8ff' },
+    cta: { label: '밝게 마무리', rate: 1.04, pitch: 0.05, color: '#3ff0cf' }
+  };
+
+  const currentVoice = () => pickByKey(VOICES, state.voice.key);
+
+  let koVoices = [];
+  let speakSeq = 0;
+
+  function ttsOk() {
+    return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance === 'function';
+  }
+
+  function setVoiceNow(text) {
+    const el = $('#voiceNow');
+    if (el) el.textContent = text;
+  }
+
+  function refreshVoices() {
+    const sel = $('#voiceSys');
+    const hint = $('#voiceHint');
+    if (!ttsOk()) {
+      if (hint) hint.textContent = '이 브라우저는 음성 읽기를 지원하지 않아요. 크롬·엣지·삼성 인터넷에서 열어 주세요.';
+      if (sel) sel.innerHTML = '<option value="">지원 안 함</option>';
+      return;
+    }
+    let all = [];
+    try { all = window.speechSynthesis.getVoices() || []; } catch (e) { all = []; }
+    koVoices = all.filter(v => /^ko/i.test(v.lang || ''));
+    if (sel) {
+      sel.innerHTML = '';
+      if (!koVoices.length) {
+        const o = document.createElement('option');
+        o.value = '';
+        o.textContent = '한국어 음성 없음 · 기본 음성으로 재생';
+        sel.appendChild(o);
+      } else {
+        koVoices.forEach(v => {
+          const o = document.createElement('option');
+          o.value = v.voiceURI;
+          o.textContent = `${v.name} (${v.lang})`;
+          sel.appendChild(o);
+        });
+        const cur = koVoices.find(v => v.voiceURI === state.voice.sys)
+          || koVoices.find(v => /google/i.test(v.name))
+          || koVoices[0];
+        state.voice.sys = cur.voiceURI;
+        sel.value = cur.voiceURI;
+      }
+    }
+    if (hint) {
+      hint.textContent = koVoices.length
+        ? `${koVoices.length}개의 한국어 음성을 찾았어요. 기기·브라우저마다 이름이 다릅니다.`
+        : '이 기기에서 한국어 음성을 찾지 못했어요. 기본 음성으로 읽습니다. (아이폰: 설정 → 손쉬운 사용 → 콘텐츠 말하기)';
+    }
+  }
+
+  function speakText(text, opts) {
+    if (!ttsOk() || !text) return null;
+    const o = opts || {};
+    try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ }
+    let u;
+    try { u = new SpeechSynthesisUtterance(String(text)); } catch (e) { return null; }
+    u.lang = 'ko-KR';
+    u.rate = Math.min(2, Math.max(0.5, Number(o.rate) || 1));
+    u.pitch = Math.min(2, Math.max(0, o.pitch == null ? 1 : Number(o.pitch)));
+    u.volume = 1;
+    const v = koVoices.find(x => x.voiceURI === state.voice.sys);
+    if (v) u.voice = v;
+    if (o.onstart) u.onstart = o.onstart;
+    if (o.onend) u.onend = o.onend;
+    if (o.onerror) u.onerror = o.onerror;
+    try { window.speechSynthesis.speak(u); } catch (e) { return null; }
+    return u;
+  }
+
+  function voiceSampleText() {
+    if (state.script && state.script.stages && state.script.stages[0]) return state.script.stages[0].say;
+    return currentVoice().sample;
+  }
+
+  function playVoiceSample() {
+    const v = currentVoice();
+    setVoiceNow('듣는 중 · 미리듣기');
+    const u = speakText(voiceSampleText(), {
+      rate: v.rate, pitch: v.pitch,
+      onend: () => setVoiceNow('대기 중'),
+      onerror: () => setVoiceNow('재생 실패')
+    });
+    if (!u) toast('이 브라우저에서는 음성 미리듣기를 쓸 수 없어요');
+  }
+
+  function speakStage(i) {
+    const s = state.script;
+    if (!s || !s.stages[i]) { toast('먼저 대본을 만들어 주세요'); return; }
+    const st = s.stages[i];
+    const v = currentVoice();
+    const tone = STAGE_TONE[st.key] || { rate: 1, pitch: 0 };
+    speakSeq++;
+    $$('.stage').forEach((el, idx) => el.classList.toggle('speaking', idx === i));
+    setVoiceNow(`듣는 중 · ${st.label}`);
+    const u = speakText(st.say, {
+      rate: v.rate * tone.rate,
+      pitch: v.pitch + tone.pitch,
+      onend: () => { $$('.stage').forEach(el => el.classList.remove('speaking')); setVoiceNow('대기 중'); },
+      onerror: () => { $$('.stage').forEach(el => el.classList.remove('speaking')); setVoiceNow('재생 실패'); }
+    });
+    if (!u) toast('이 브라우저에서는 음성 읽기를 쓸 수 없어요');
+  }
+
+  function playScriptVoice() {
+    if (!state.script) { toast('먼저 위에서 4단계 대본을 만들어 주세요'); return; }
+    if (!ttsOk()) { toast('이 브라우저에서는 음성 읽기를 쓸 수 없어요'); return; }
+    const token = ++speakSeq;
+    const v = currentVoice();
+    const stages = state.script.stages;
+    let i = 0;
+    const next = () => {
+      if (token !== speakSeq) return;
+      if (i >= stages.length) {
+        $$('.stage').forEach(el => el.classList.remove('speaking'));
+        setVoiceNow('재생 끝');
+        return;
+      }
+      const st = stages[i];
+      const tone = STAGE_TONE[st.key] || { rate: 1, pitch: 0 };
+      $$('.stage').forEach((el, idx) => el.classList.toggle('speaking', idx === i));
+      setVoiceNow(`듣는 중 · ${st.label} (${i + 1}/${stages.length})`);
+      const u = speakText(st.say, {
+        rate: v.rate * tone.rate,
+        pitch: v.pitch + tone.pitch,
+        onend: () => { i++; setTimeout(next, 260); },
+        onerror: () => { i++; setTimeout(next, 160); }
+      });
+      if (!u) {
+        setVoiceNow('이 브라우저는 음성 읽기 미지원');
+      }
+    };
+    next();
+  }
+
+  function stopVoice() {
+    speakSeq++;
+    if (ttsOk()) { try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ } }
+    $$('.stage').forEach(el => el.classList.remove('speaking'));
+    setVoiceNow('정지');
+  }
+
+  function renderVoices() {
+    const box = $('#voiceList');
+    if (!box) return;
+    box.innerHTML = '';
+    VOICES.forEach(v => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'voice';
+      b.dataset.voice = v.key;
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(v.key === state.voice.key));
+      b.innerHTML = `
+        <span class="v-top"><span class="v-emoji" aria-hidden="true">${v.em}</span><span class="v-name">${v.name}</span></span>
+        <span class="v-desc">${v.desc} · 피치 ${v.pitch} · 속도 ${v.rate}</span>
+        <span class="v-play" role="button" tabindex="0" title="이 목소리로 미리듣기" aria-label="${v.name} 미리듣기">▶</span>`;
+      b.addEventListener('click', (e) => {
+        state.voice.key = v.key;
+        syncVoiceUI();
+        if (e.target.closest('.v-play')) { playVoiceSample(); return; }
+        saveV2();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function renderProsody() {
+    const box = $('#prosodyRow');
+    if (!box) return;
+    box.innerHTML = '';
+    STAGE_META.forEach(m => {
+      const t = STAGE_TONE[m.key];
+      const d = document.createElement('div');
+      d.className = 'pr';
+      d.style.setProperty('--pc', t.color);
+      d.innerHTML = `<b>${m.label}</b><span>${t.label}</span><i>속도 ×${t.rate.toFixed(2)} · 피치 ${t.pitch > 0 ? '+' : ''}${t.pitch.toFixed(2)}</i>`;
+      box.appendChild(d);
+    });
+  }
+
+  function syncVoiceUI() {
+    const v = currentVoice();
+    $$('#voiceList .voice').forEach(el => el.setAttribute('aria-checked', String(el.dataset.voice === v.key)));
+    const sample = $('#voiceSample');
+    if (sample) sample.textContent = voiceSampleText();
+    setVoiceNow('대기 중');
+    updateOrderPreview();
+    saveV2();
+  }
+
+  /* ============================================================
+     v2 · AI 영상 엔진 연결
+     ============================================================ */
+  const ENGINES = [
+    {
+      key: 'kling', name: 'Kling AI', em: '🎥', url: 'https://kling.ai/app/',
+      tag: '사람·손 움직임이 자연스러운 실사 영상',
+      guide: ['화면비 9:16 · 길이 5초', '모드 Professional (품질 우선)', '카메라: Dolly-in 또는 Pan', '모션 강도 낮게 — 얼굴 왜곡 방지'],
+      add: 'Shot on ARRI Alexa, 35mm, natural skin texture, cinematic lighting, 4K, no text on screen.'
+    },
+    {
+      key: 'higgsfield', name: 'Higgsfield', em: '🎬', url: 'https://higgsfield.ai/',
+      tag: '카메라 무빙 프리셋이 강한 시네마틱 엔진',
+      guide: ['프리셋: Cinematic / Dolly In', '화면비 9:16 · 5초', '모션 강도 0.3~0.5', '얼굴 클로즈업은 모션 최소로'],
+      add: 'Cinematic camera move preset, dolly-in, shallow depth of field, 4K film grain, natural skin.'
+    },
+    {
+      key: 'runway', name: 'Runway', em: '🛫', url: 'https://runway.com/',
+      tag: 'Gen-4 계열 · 이미지에서 영상으로 확장이 쉬움',
+      guide: ['Image-to-Video (Gen-4 계열) · 9:16 · 5초', 'Camera Control: Dolly In / Pan', '씨드 고정 후 2~3개 변형 비교', '마지막 프레임을 썸네일로 저장'],
+      add: 'Photoreal, vertical 9:16, slow camera move, 4K detail, natural skin, no text.'
+    }
+  ];
+
+  function renderEngines() {
+    const box = $('#engineGrid');
+    if (!box) return;
+    box.innerHTML = '';
+    ENGINES.forEach(en => {
+      const d = document.createElement('div');
+      d.className = 'engine';
+      d.innerHTML = `
+        <div class="engine-top"><span class="engine-emoji" aria-hidden="true">${en.em}</span><span class="engine-name">${en.name}</span></div>
+        <p class="engine-tag">${en.tag}</p>
+        <ul class="engine-guide">${en.guide.map(g => `<li>${g}</li>`).join('')}</ul>
+        <div class="engine-btns">
+          <a class="btn small" href="${en.url}" target="_blank" rel="noopener noreferrer">↗ 열기</a>
+          <button class="btn small primary" type="button" data-copy-engine="${en.key}">⧉ 프롬프트</button>
+        </div>`;
+      box.appendChild(d);
+    });
+  }
+
+  function enginePrompt(key) {
+    const en = ENGINES.find(x => x.key === key);
+    if (!en) return '';
+    return `${buildModelPrompt().en}\n${en.add}`;
+  }
+
+  function techLines() {
+    const m = currentModel();
+    const v = currentVoice();
+    return [
+      `모델 연출: ${m.age.label} ${m.gender.label} · ${m.style.label} · ${m.space.label} · ${m.pose.label} (카메라 ${m.cam.kr})`,
+      `목소리: ${v.name} · 피치 ${v.pitch} · 속도 ${v.rate} · 4단계 어투 연동`
+    ];
+  }
+
+  function buildAiOrder() {
+    const m = currentModel();
+    const v = currentVoice();
+    const product = modelProductName();
+    const stages = state.script
+      ? state.script.stages
+      : STAGE_META.map(x => ({ ...x, say: '(4단계 대본을 먼저 만들어 주세요)', on: '' }));
+    return [
+      '[AI 쇼핑쇼츠 영상 제작 주문서 — 초록이에게]',
+      '',
+      `■ 상품: ${product}`,
+      `■ 브랜드: ${state.brand} · ${state.link}`,
+      '',
+      '■ 모델(가상 쇼호스트) 설정',
+      `- 인물: ${m.age.label} ${m.gender.label} · ${m.style.label}`,
+      `- 공간: ${m.space.label}`,
+      `- 포즈: ${m.pose.label}`,
+      `- 카메라: ${m.cam.kr}`,
+      '',
+      '■ 목소리',
+      `- ${v.name} (${v.desc}) · 피치 ${v.pitch} · 속도 ${v.rate}`,
+      '- 4단계 어투: 후킹 빠르고 높게 / 공감 차분히 낮게 / 해결 또박또박 / CTA 밝게',
+      '',
+      '■ 4단계 대본 (15초 = 2·4·6·3초)',
+      ...stages.map((x, i) => `${i + 1}. ${x.label} (${x.time}) ${x.say}`),
+      '',
+      `■ 화면 자막: ${stages.map(x => x.on).filter(Boolean).join(' / ') || '-'}`,
+      `■ CTA: ${state.ctaText || `프로필 링크 → ${state.brand}`}`,
+      '',
+      '■ 요청',
+      '- 사진 업로드 없이 AI 인물·제품 연출로 9:16(1080×1920) 5초 클립 2~4개를 뽑아 주세요.',
+      '- 상품 라벨은 실제 상품 사진에서 합성, 가격·효능·후기 수치는 실제 페이지 확인 값만 사용.',
+      '- 완성본은 쇼츠스튜디오 9:16에 넣어 자막·CTA를 입힌 뒤 승인 요청.',
+      '',
+      '■ 영문 프롬프트 (엔진에 그대로 붙여넣기)',
+      buildModelPrompt().en
+    ].join('\n');
+  }
+
+  function updateOrderPreview() {
+    const el = $('#orderPreview');
+    if (el) el.textContent = buildAiOrder();
+  }
+
+  /* v2 설정 저장 */
+  const V2_KEY = 'shorts-studio-v2';
+  function saveV2() {
+    try {
+      localStorage.setItem(V2_KEY, JSON.stringify({
+        model: state.model,
+        voice: state.voice,
+        studio: { vignette: state.studio.vignette, anim: state.studio.anim, zoom: state.studio.zoom }
+      }));
+    } catch (e) { /* 사생활 보호 모드 등 */ }
+  }
+  function loadV2() {
+    try {
+      const raw = localStorage.getItem(V2_KEY);
+      if (!raw) return;
+      const s = JSON.parse(raw);
+      if (s.model) Object.keys(state.model).forEach(k => { if (s.model[k] != null) state.model[k] = s.model[k]; });
+      if (s.voice) {
+        if (s.voice.key && VOICES.some(v => v.key === s.voice.key)) state.voice.key = s.voice.key;
+        if (typeof s.voice.sys === 'string') state.voice.sys = s.voice.sys;
+      }
+      if (s.studio) ['vignette', 'anim', 'zoom'].forEach(k => {
+        if (typeof s.studio[k] === 'boolean') state.studio[k] = s.studio[k];
+      });
+    } catch (e) { /* 저장값 없으면 기본값 */ }
+  }
+
+  /* ============================================================
      INIT
      ============================================================ */
+  function wireV2() {
+    // 모델 선택 칩 (성별·연령·공간·포즈·스타일)
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('.seg-btn');
+      if (!b) return;
+      state.model[b.dataset.group] = b.dataset.key;
+      state.model.demoId = null;
+      $$(`.seg-btn[data-group="${b.dataset.group}"]`).forEach(x => x.setAttribute('aria-checked', String(x === b)));
+      $$('.demo-card').forEach(c => c.setAttribute('aria-pressed', 'false'));
+      showModelPreview(null);
+      updateModelPrompt();
+      updateOrderPreview();
+      saveV2();
+    });
+
+    const mp = $('#modelProduct');
+    if (mp) mp.addEventListener('input', () => { updateModelPrompt(); updateOrderPreview(); });
+
+    const camBtn = $('#camNext');
+    if (camBtn) camBtn.addEventListener('click', () => {
+      state.model.camIdx = (state.model.camIdx + 1) % CAMERA_MOVES.length;
+      updateModelPrompt();
+      updateOrderPreview();
+      saveV2();
+      toast(`카메라 무빙: ${currentModel().cam.kr}`);
+    });
+
+    const dts = $('#demoToStage');
+    if (dts) dts.addEventListener('click', demoToStudio);
+    const mto = $('#modelToOrder');
+    if (mto) mto.addEventListener('click', () => $('#stepEngine').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+
+    // 프롬프트 · 엔진 프롬프트 · 주문서 복사
+    document.addEventListener('click', (e) => {
+      const pb = e.target.closest('[data-copy-prompt]');
+      if (pb) {
+        const p = buildModelPrompt();
+        const ko = pb.dataset.copyPrompt === 'ko';
+        copyText(ko ? p.ko : p.en, ko ? '한국어 프롬프트' : '영문 프롬프트');
+        return;
+      }
+      const eb = e.target.closest('[data-copy-engine]');
+      if (eb) { copyText(enginePrompt(eb.dataset.copyEngine), '엔진 프롬프트'); return; }
+      if (e.target.closest('#copyOrder')) { copyText(buildAiOrder(), 'AI 영상 주문서'); }
+    });
+
+    const oe = $('#openEngines');
+    if (oe) oe.addEventListener('click', () => {
+      ENGINES.forEach((en, i) => setTimeout(() => window.open(en.url, '_blank', 'noopener'), i * 220));
+      toast('엔진 3곳을 새 탭으로 엽니다 (팝업 차단 시 한 개씩)');
+    });
+
+    // 목소리
+    const vs = $('#voicePlaySample'); if (vs) vs.addEventListener('click', playVoiceSample);
+    const vp = $('#voicePlayScript'); if (vp) vp.addEventListener('click', playScriptVoice);
+    const vst = $('#voiceStop'); if (vst) vst.addEventListener('click', stopVoice);
+    const vr = $('#voiceRefresh');
+    if (vr) vr.addEventListener('click', () => { refreshVoices(); toast('목소리 목록을 새로고침했어요'); });
+    const vsel = $('#voiceSys');
+    if (vsel) vsel.addEventListener('change', () => {
+      state.voice.sys = vsel.value;
+      saveV2();
+      toast('이 기기의 목소리를 바꿨어요');
+    });
+
+    // 스튜디오 무빙·비네팅·자막 애니메이션
+    const vg = $('#vignetteOn');
+    if (vg) vg.addEventListener('change', (e) => {
+      state.studio.vignette = e.target.checked; saveV2();
+      if (!state.studio.playing) draw(state.studio.time || 0);
+    });
+    const an = $('#animOn');
+    if (an) an.addEventListener('change', (e) => {
+      state.studio.anim = e.target.checked; saveV2();
+      if (!state.studio.playing) draw(state.studio.time || 0);
+    });
+  }
+
   function init() {
     loadSettings();
+    loadV2();
     $('#brandName').value = state.brand;
     $('#ctaLink').value = state.link;
     $('#ctaText').value = state.ctaText;
@@ -1647,14 +2405,45 @@
 
     wireUI();
     wireCopy();
+    wireV2();
+
+    renderModelChips();
+    renderDemoCards();
+    if (state.model.demoId) {
+      const d = DEMO_MODELS.find(x => x.id === state.model.demoId);
+      if (d) { showModelPreview(d); $$('.demo-card').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.demo === d.id))); }
+    }
+    renderVoices();
+    renderProsody();
+    renderEngines();
+    if (state.studio.vignette === false) { const v = $('#vignetteOn'); if (v) v.checked = false; }
+    if (state.studio.anim === false) { const a = $('#animOn'); if (a) a.checked = false; }
+    if (state.studio.zoom === false) { const z = $('#zoomOn'); if (z) z.checked = false; }
+    const prod = $('#modelProduct');
+    if (prod && state.name) prod.value = state.name;
+    updateModelPrompt();
+    refreshVoices();
+    if (ttsOk()) {
+      try { window.speechSynthesis.onvoiceschanged = () => refreshVoices(); } catch (e) { /* noop */ }
+    }
+
     updateKeywords();
     updatePhotoStrip();
+    updateOrderPreview();
     draw(0);
     updateSeek(0);
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => { if (!state.studio.playing) draw(state.studio.time || 0); });
     }
   }
+
+  /* 검수·자동화용 훅 — 화면을 조작하지 않고 특정 시점을 그려 보거나 값을 읽을 때 */
+  window.ShortsStudio = {
+    draw: (t) => draw(typeof t === 'number' ? t : 0),
+    stageTime: (t) => { state.studio.time = t; draw(t); updateSeek(t); },
+    buildOrder: () => buildAiOrder(),
+    get state() { return state; }
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

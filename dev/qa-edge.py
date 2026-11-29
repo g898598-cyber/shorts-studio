@@ -17,6 +17,7 @@ with sync_playwright() as pw:
     p=ctx.new_page(); errs=[]; p.on('pageerror',lambda e:errs.append(str(e)))
     p.on('console',lambda m: errs.append('console:'+m.text) if m.type=='error' else None)
     p.goto(f'http://127.0.0.1:{PORT}/index.html',wait_until='networkidle'); p.wait_for_timeout(700)
+    p.fill('#pinInput','1124'); p.wait_for_timeout(900)
 
     # 리뷰 한 줄 반영
     p.fill('#productName','풀리오 목어깨 마사지기 V3')

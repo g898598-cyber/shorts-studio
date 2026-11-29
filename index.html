@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
 <meta name="googlebot" content="noindex, nofollow" />
-<title>쇼핑쇼츠 스튜디오 · 사진 한 장으로 15초 쇼츠</title>
-<meta name="description" content="상품 사진 1~5장만 넣으면 다국어 바이럴 검색어, 후킹→공감→해결→CTA 4단계 대본, 9:16 쇼츠 영상(.webm)과 고화질 썸네일 PNG까지 만드는 쇼핑쇼츠 제작 스튜디오." />
+<title>쇼핑쇼츠 스튜디오 v2 · 사진 없이 AI 모델·목소리로 15초 쇼츠</title>
+<meta name="description" content="상품명 하나로 AI 모델 연출·시네마틱 프롬프트, 목소리 미리듣기, 후킹→공감→해결→CTA 4단계 대본, 9:16 쇼츠 영상(.webm)과 고화질 썸네일 PNG까지 만드는 쇼핑쇼츠 제작 스튜디오." />
 <meta name="theme-color" content="#05070f" />
-<meta property="og:title" content="쇼핑쇼츠 스튜디오 — 사진 한 장으로 15초 쇼츠" />
-<meta property="og:description" content="후킹 → 공감 → 해결 → CTA 4단계 대본·썸네일·9:16 영상을 한 번에. 내 제휴 링크로 바로 판매까지." />
+<meta property="og:title" content="쇼핑쇼츠 스튜디오 v2 — 사진 없이 AI 모델·목소리로 15초 쇼츠" />
+<meta property="og:description" content="AI 모델 연출·목소리 미리듣기·힉스필드/클링 프롬프트·4단계 대본·9:16 영상을 한 번에. 내 제휴 링크로 바로 판매까지." />
 <meta property="og:type" content="website" />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
@@ -55,8 +55,11 @@
     </a>
     <nav class="chips" aria-label="빠른 이동">
       <button class="chip" data-scroll="step1" type="button">상품 넣기</button>
+      <button class="chip" data-scroll="stepModel" type="button">모델 만들기</button>
       <button class="chip" data-scroll="step2" type="button">바이럴 찾기</button>
       <button class="chip" data-scroll="step3" type="button">대본 만들기</button>
+      <button class="chip" data-scroll="stepVoice" type="button">목소리</button>
+      <button class="chip" data-scroll="stepEngine" type="button">AI 영상</button>
       <button class="chip" data-scroll="step4" type="button">9:16 미리보기</button>
       <button class="chip" data-scroll="step5" type="button">내보내기</button>
     </nav>
@@ -69,14 +72,14 @@
   <!-- ══════════ STEP 1 ══════════ -->
   <section class="hero" id="step1">
     <div class="hero-head">
-      <p class="eyebrow"><span>STEP 1</span> 상품 하나 + 사진 1~5장</p>
-      <h1>사진 한 장으로<br /><em>15초 쇼핑쇼츠</em> 완성</h1>
-      <p class="lede">상품명만 치면 <b>중국어·영어·일본어 바이럴 검색어</b>와 <b>후킹→공감→해결→CTA 4단계 대본</b>이 나오고, 사진을 넣으면 <b>9:16 영상(.webm)과 썸네일 PNG</b>까지 바로 저장됩니다.</p>
+      <p class="eyebrow"><span>STEP 1</span> 상품 하나 · 사진은 있어도 없어도</p>
+      <h1>사진이 없어도<br /><em>진짜 같은 15초 쇼츠</em></h1>
+      <p class="lede">상품명만 치면 <b>4단계 대본</b>과 <b>다국어 바이럴 검색어</b>가 나오고, <b>AI 모델 연출·목소리·힉스필드/클링 프롬프트</b>까지 한 화면에서 준비됩니다. 내 사진 1~5장을 넣으면 <b>9:16 영상(.webm)과 썸네일 PNG</b>가 바로 저장됩니다.</p>
       <ul class="hero-badges">
-        <li>📸 사진만 있어도 OK</li>
-        <li>🇨🇳 샤오홍슈·도우인 검색어 자동</li>
-        <li>🎬 15초 · 9:16 세로</li>
-        <li>🔗 내 제휴 링크로 판매</li>
+        <li>🤖 사진 없이 AI 모델 연출</li>
+        <li>🎙️ 목소리 4종 미리듣기</li>
+        <li>🎬 힉스필드·클링·런웨이 프롬프트</li>
+        <li>📸 내 사진으로도 OK</li>
       </ul>
     </div>
 
@@ -148,10 +151,102 @@
     </div>
   </section>
 
-  <!-- ══════════ STEP 2 ══════════ -->
+  <!-- ══════════ STEP 2 · 모델 만들기 스튜디오 ══════════ -->
+  <section class="section" id="stepModel">
+    <div class="section-head">
+      <p class="eyebrow"><span>STEP 2</span> 모델 만들기 스튜디오</p>
+      <h2>사진 없이, 사람과 제품을 연출합니다</h2>
+      <p class="lede">연령대·성별·공간·포즈·스타일만 고르면 <b>실사 같은 인물+제품 시네마틱 프롬프트</b>가 <b>영어·한국어</b>로 나옵니다. 아래 <b>데모 연출 카드</b>는 AI로 만든 예시라, 내 사진이 없어도 9:16 화면에 바로 얹어 볼 수 있어요.</p>
+    </div>
+
+    <div class="card">
+      <div class="model-grid">
+        <div class="model-left">
+          <div class="block first">
+            <div class="block-head"><h2>누구로 할까요</h2><span class="block-sub">성별 · 연령대</span></div>
+            <div class="seg" id="modelGender" role="radiogroup" aria-label="성별"></div>
+            <div class="seg" id="modelAge" role="radiogroup" aria-label="연령대"></div>
+          </div>
+          <div class="block">
+            <div class="block-head"><h2>어디서</h2><span class="block-sub">배경 공간</span></div>
+            <div class="seg" id="modelSpace" role="radiogroup" aria-label="배경 공간"></div>
+          </div>
+          <div class="block">
+            <div class="block-head"><h2>어떻게</h2><span class="block-sub">포즈 · 실사 스타일</span></div>
+            <div class="seg" id="modelPose" role="radiogroup" aria-label="포즈"></div>
+            <div class="seg" id="modelStyle" role="radiogroup" aria-label="스타일"></div>
+          </div>
+          <div class="block">
+            <label class="set wide">
+              <span class="set-label">연출할 상품 <span class="opt">STEP 1 상품명 자동</span></span>
+              <input id="modelProduct" type="text" autocomplete="off" placeholder="예: 비타민C 세럼 30ml" />
+            </label>
+          </div>
+          <div class="model-tip">
+            <b>이렇게 쓰면 제일 빨라요</b>
+            <ol>
+              <li>마음에 드는 데모 카드 → <b>9:16에 넣기</b>로 자막·무빙까지 바로 확인</li>
+              <li>영문 프롬프트를 복사해 <b>힉스필드·클링</b>에 붙여 실제 영상 제작</li>
+              <li>라벨·로고가 중요하면 AI는 인물·공간만, 제품은 실제 사진을 합성</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="model-right">
+          <div class="panel">
+            <div class="panel-head"><h3>이 연출로 만듭니다</h3><span class="panel-sub" id="modelSummarySub">값을 바꾸면 바로 반영</span></div>
+            <p class="model-summary" id="modelSummary">—</p>
+            <div class="model-preview" id="modelPreview">
+              <img id="modelPreviewImg" alt="선택한 모델 연출 예시" hidden />
+              <div class="model-preview-empty" id="modelPreviewEmpty">
+                <span aria-hidden="true">🖼</span>
+                <p>데모 연출 카드를 누르면<br />여기에 예시가 보입니다</p>
+              </div>
+              <span class="model-preview-badge" id="modelPreviewBadge" hidden>DEMO</span>
+            </div>
+            <div class="row-btns">
+              <button class="btn small" id="demoToStage" type="button">🎬 9:16에 넣기</button>
+              <button class="btn small ghost" id="modelToOrder" type="button">📋 주문서로 이동</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="panel prompt-panel">
+        <div class="panel-head"><h3>시네마틱 프롬프트</h3><span class="panel-sub">복사해서 힉스필드·클링·런웨이에 그대로 붙여넣기</span></div>
+        <div class="prompt-duo">
+          <div class="prompt-block">
+            <div class="prompt-top"><span class="flag">EN</span><b>English</b><button class="btn small" data-copy-prompt="en" type="button">⧉ 복사</button></div>
+            <pre class="prompt" id="promptEn">—</pre>
+          </div>
+          <div class="prompt-block">
+            <div class="prompt-top"><span class="flag">KR</span><b>한국어</b><button class="btn small" data-copy-prompt="ko" type="button">⧉ 복사</button></div>
+            <pre class="prompt" id="promptKo">—</pre>
+          </div>
+        </div>
+        <details class="prompt-more">
+          <summary>카메라 무빙 · 조명 · 네거티브 프롬프트</summary>
+          <pre class="prompt" id="promptExtra">—</pre>
+        </details>
+        <div class="prompt-nav">
+          <button class="btn small ghost" id="camNext" type="button">↻ 카메라 무빙 바꾸기</button>
+          <span class="note" id="camLabel">—</span>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h2>데모 연출 카드 <span class="block-sub">AI로 만든 예시 이미지 · 내 사진 없이 바로 테스트</span></h2></div>
+        <div class="demo-cards" id="demoCards"></div>
+        <p class="hint">카드를 누르면 그 설정이 위에 적용되고, <b>9:16에 넣기</b>를 누르면 스튜디오에 얹혀 자막·무빙이 바로 붙습니다. 예시 속 인물은 실존 인물이 아닌 <b>AI 생성 이미지</b>입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ STEP 3 ══════════ -->
   <section class="section" id="step2">
     <div class="section-head">
-      <p class="eyebrow"><span>STEP 2</span> 바이럴 영상 찾기</p>
+      <p class="eyebrow"><span>STEP 3</span> 바이럴 영상 찾기</p>
       <h2>샤오홍슈·도우인에서 먼저 터진 걸 보고 만드세요</h2>
       <p class="lede">한국어 상품명이 <b>중국어·영어·일본어 검색어</b>로 바뀌고, 7개 플랫폼 검색창이 새 탭으로 열립니다.</p>
     </div>
@@ -198,7 +293,7 @@
   <!-- ══════════ STEP 3 ══════════ -->
   <section class="section" id="step3">
     <div class="section-head">
-      <p class="eyebrow"><span>STEP 3</span> 4단계 대본 &amp; 썸네일</p>
+      <p class="eyebrow"><span>STEP 4</span> 4단계 대본 &amp; 썸네일</p>
       <h2>후킹 → 공감 → 해결 → CTA</h2>
       <p class="lede">2초 안에 손가락을 멈추고, 공감으로 붙잡고, 해결로 납득시키고, CTA로 링크까지 갑니다. 항목마다 눌러서 복사하세요.</p>
     </div>
@@ -262,12 +357,86 @@
     </div>
   </section>
 
-  <!-- ══════════ STEP 4 ══════════ -->
+  <!-- ══════════ STEP 5 · 목소리 ══════════ -->
+  <section class="section" id="stepVoice">
+    <div class="section-head">
+      <p class="eyebrow"><span>STEP 5</span> 목소리 선택 &amp; 미리듣기</p>
+      <h2>대본을 진짜 목소리로 먼저 들어보세요</h2>
+      <p class="lede">목소리를 고르면 대본이 <b>4단계 어투</b>(후킹은 빠르게·높게, 공감은 차분하게, 해결은 또박또박, CTA는 밝게)로 읽힙니다. 고른 목소리와 피치는 <b>내보내기 주문서</b>에도 그대로 들어갑니다.</p>
+    </div>
+
+    <div class="card voice-card">
+      <div class="voice-grid">
+        <div class="voice-left">
+          <div class="voices" id="voiceList" role="radiogroup" aria-label="목소리 선택"></div>
+          <div class="voice-sys">
+            <div class="set">
+              <span class="set-label">이 기기의 한국어 목소리</span>
+              <div class="set-inline">
+                <select id="voiceSys" aria-label="기기 목소리"><option value="">불러오는 중…</option></select>
+                <button class="icon-btn" id="voiceRefresh" type="button" title="목소리 새로고침">⟳</button>
+              </div>
+            </div>
+            <p class="hint" id="voiceHint">브라우저에 설치된 음성으로 읽습니다. 아이폰·안드로이드·크롬에서 목소리가 다릅니다.</p>
+          </div>
+        </div>
+
+        <div class="voice-right">
+          <div class="panel">
+            <div class="panel-head"><h3>미리듣기</h3><span class="panel-sub" id="voiceNow">대기 중</span></div>
+            <p class="voice-sample" id="voiceSample">—</p>
+            <div class="voice-btns">
+              <button class="btn primary" id="voicePlaySample" type="button">▶ 이 목소리로 듣기</button>
+              <button class="btn" id="voicePlayScript" type="button">🎧 4단계 대본 전체</button>
+              <button class="btn ghost" id="voiceStop" type="button">■ 정지</button>
+            </div>
+            <p class="note">대본을 먼저 만들면 <b>진짜 대사</b>로 읽어 줍니다. 막힐 때는 기기 음성 설정에서 한국어 음성을 내려받으세요(아이폰: 설정 → 손쉬운 사용 → 콘텐츠 말하기).</p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>4단계 어투</h3><span class="panel-sub">단계마다 속도·높이가 달라집니다</span></div>
+            <div class="prosody" id="prosodyRow"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ STEP 6 · AI 영상 엔진 ══════════ -->
+  <section class="section" id="stepEngine">
+    <div class="section-head">
+      <p class="eyebrow"><span>STEP 6</span> AI 영상 엔진 연결</p>
+      <h2>힉스필드 · 클링 · 런웨이에 그대로 붙여넣기</h2>
+      <p class="lede">이 페이지는 서버도 API 키도 없는 <b>정적 페이지</b>라서 유료 AI 영상을 여기서 직접 돌릴 수는 없습니다. 대신 <b>그 엔진에 붙여넣으면 초고화질 실사 사람·물건 영상이 나오는 완성형 프롬프트</b>와, <b>사진 없이 초록이에게 바로 맡기는 주문서</b>를 한 번에 복사할 수 있게 준비했습니다.</p>
+    </div>
+
+    <div class="card">
+      <div class="engine-grid" id="engineGrid"></div>
+
+      <div class="order-box">
+        <div class="order-head">
+          <span class="auto-badge">1-CLICK</span>
+          <h2>사진 없이 초록이에게 바로 AI 영상 제작 맡기기</h2>
+        </div>
+        <p class="note">상품 · 모델 설정 · 목소리 · 4단계 대본 · CTA · 영문 프롬프트가 <b>한 장</b>으로 정리됩니다. 복사해서 채팅에 붙이면 초록이가 클링·힉스필드로 영상을 뽑아 스튜디오에 얹어 드립니다.</p>
+        <div class="row-btns order-btns">
+          <button class="btn primary big" id="copyOrder" type="button">📋 AI 영상 주문서 복사</button>
+          <button class="btn big" id="openEngines" type="button">↗ 엔진 3곳 열기</button>
+        </div>
+        <pre class="prompt order-preview" id="orderPreview">—</pre>
+      </div>
+
+      <div class="warn">
+        <b>정직하게</b> — AI 영상 엔진은 실제 상품 라벨을 그대로 그리지 못합니다. 라벨·로고가 중요한 상품은 ① 인물·공간만 AI로 뽑고 ② 실제 상품 사진을 합성하는 순서가 안전합니다. 가격·효능·후기 수치는 판매 페이지에서 확인한 것만 쓰세요.
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ STEP 7 · 9:16 ══════════ -->
   <section class="section" id="step4">
     <div class="section-head">
-      <p class="eyebrow"><span>STEP 4</span> 9:16 쇼츠 스튜디오</p>
+      <p class="eyebrow"><span>STEP 7</span> 9:16 쇼츠 스튜디오</p>
       <h2>사진만 넣어도 움직이는 쇼츠가 됩니다</h2>
-      <p class="lede">사진 1~5장(또는 영상)을 넣으면 <b>천천히 확대되는 움직임 + 4단계 자막 + 후킹 배지</b>가 입혀진 9:16 미리보기가 바로 재생됩니다.</p>
+      <p class="lede">사진 1~5장(또는 영상)을 넣으면 <b>시네마틱 줌·패닝 + 비네팅 + 4단계 컬러 배지 + 고대비 자막 애니메이션</b>이 입혀진 9:16 미리보기가 바로 재생됩니다. STEP 2 데모 카드를 <b>9:16에 넣기</b>로 얹으면 내 사진 없이도 그대로 확인됩니다.</p>
     </div>
 
     <div class="card studio">
@@ -324,7 +493,15 @@
             </label>
             <label class="switch">
               <input type="checkbox" id="zoomOn" checked />
-              <span class="track"></span><span class="switch-label">사진 움직임</span>
+              <span class="track"></span><span class="switch-label">시네마틱 무빙</span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="vignetteOn" checked />
+              <span class="track"></span><span class="switch-label">비네팅</span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="animOn" checked />
+              <span class="track"></span><span class="switch-label">자막 애니메이션</span>
             </label>
           </div>
           <div class="mini-grid tight">
@@ -345,6 +522,7 @@
           <button class="btn full" id="thumbBtn" type="button">🖼 썸네일 PNG 저장 (1080×1920)</button>
           <div class="progress" id="exportProgress" hidden><div class="progress-fill" id="progressFill"></div></div>
           <p class="note" id="exportNote">영상은 브라우저 안에서 실시간 15초 동안 만들어집니다. 창을 닫지 마세요.</p>
+          <p class="note">더 초고화질이 필요하면 <b>STEP 6 AI 영상 주문서</b>를 복사해 초록이에게 보내세요. 클링·힉스필드로 뽑은 실사 장면을 이 스튜디오에 다시 넣어 자막만 입히는 방식이 가장 깔끔합니다.</p>
           <p class="note">인스타·틱톡은 mp4만 받는 경우가 있어요. 저장한 webm을 채팅으로 보내면 초록이가 mp4로 바꿔 업로드합니다.</p>
           <div class="downloads" id="downloads"></div>
         </div>
@@ -355,7 +533,7 @@
   <!-- ══════════ STEP 5 ══════════ -->
   <section class="section" id="step5">
     <div class="section-head">
-      <p class="eyebrow"><span>STEP 5</span> 내보내기 &amp; 업로드</p>
+      <p class="eyebrow"><span>STEP 8</span> 내보내기 &amp; 업로드</p>
       <h2>올리는 건 초록이에게 맡기세요</h2>
     </div>
     <div class="grid-2">
@@ -370,6 +548,9 @@
           </button>
           <button class="copy-row" data-copy-all="request" type="button">
             <span class="cr-title">초록이에게 업로드 요청서</span><span class="cr-sub">영상 파일과 함께 보내면 나머지는 자동</span><span class="cr-icon">⧉</span>
+          </button>
+          <button class="copy-row" data-copy-all="order" type="button">
+            <span class="cr-title">AI 영상 제작 주문서 (사진 없이)</span><span class="cr-sub">모델 설정·목소리·대본·프롬프트를 한 장에</span><span class="cr-icon">⧉</span>
           </button>
         </div>
         <div class="auto-box">
@@ -412,8 +593,8 @@
 <footer class="footer">
   <div class="footer-inner">
     <div>
-      <strong>🎬 쇼핑쇼츠 스튜디오</strong>
-      <p>브랜드 이름과 링크만 바꾸면 어느 스토어에서도 그대로 쓰는 쇼핑쇼츠 제작 도구<br />후킹 → 공감 → 해결 → CTA · 샤오홍슈·도우인 바이럴 참고 · 모든 처리는 내 브라우저 안에서</p>
+      <strong>🎬 쇼핑쇼츠 스튜디오 v2</strong>
+      <p>브랜드 이름과 링크만 바꾸면 어느 스토어에서도 그대로 쓰는 쇼핑쇼츠 제작 도구<br />AI 모델 연출 · 목소리 · 힉스필드/클링 프롬프트 · 후킹 → 공감 → 해결 → CTA · 모든 처리는 내 브라우저 안에서</p>
     </div>
     <div class="footer-links">
       <a href="https://link.inpock.co.kr/pstk3" target="_blank" rel="noopener">쌈둥하우스 링크</a>
