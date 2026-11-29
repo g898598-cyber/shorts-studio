@@ -7,9 +7,26 @@
 사진만 넣어 9:16 쇼츠로 바로 내보내는 쇼핑쇼츠 제작 도구입니다.
 
 - 설치 없음 · 서버 없음 · 로그인 없음 (모든 처리는 내 브라우저 안에서)
+- **입장 코드(4자리) 잠금** — 코드를 넣어야 스튜디오가 열리고, 검색에는 노출되지 않습니다
 - 한국어 상품명 → **중국어·영어·일본어 검색어** 자동 변환
 - 제휴 링크(쿠팡파트너스·네이버 쇼핑 커넥트 등)를 넣으면 **내 링크로 판매**까지 연결
 - 브랜드 이름·링크만 바꾸면 **다른 스토어·다른 사람도 그대로 사용** (화이트라벨)
+
+---
+
+## 0. 들어가기 — 입장 코드 잠금
+
+주소를 열면 **다크 네온 잠금 화면**이 먼저 뜹니다. 입장 코드 4자리를 넣으면 스튜디오가 열립니다.
+
+- 코드는 **SHA-256 해시**로만 비교합니다. 소스 파일 어디에도 평문이 적혀 있지 않습니다.
+- 한 번 풀면 그 브라우저가 기억합니다 — 같은 탭은 계속 열려 있고, 창을 닫아도 **7일**은 다시 묻지 않습니다.
+- 틀리면 4번 더 입력할 수 있고, **5번 틀리면 30초** 동안 잠깁니다.
+- 잠금 상태에서는 뒤쪽 스튜디오 화면이 보이지도, 스크롤되지도 않습니다.
+- 검색 비노출: `index.html`의 `<meta name="robots" content="noindex, nofollow">` + `robots.txt`(`Disallow: /`).
+- 다시 잠그려면 콘솔에서 `ShortsPin.lock()` (또는 브라우저 사이트 데이터 삭제).
+
+> ⚠️ 이 잠금은 **지나가는 사람을 막는 커튼**입니다. 웹페이지 소스는 누구나 내려받을 수 있으므로
+> 진짜 비밀번호·개인정보를 이 앱 안에 넣지 마세요. 공개 저장소이므로 소스도 공개입니다.
 
 ---
 
@@ -48,6 +65,8 @@
 
 ## 3. 배포 (GitHub Pages)
 
+**배포 주소: <https://g898598-cyber.github.io/shorts-studio/>** (저장소: `g898598-cyber/shorts-studio`, 공개, `main` 브랜치 `/` 루트)
+
 정적 파일만으로 동작합니다. 아래 폴더(`apps/shorts-studio/`)를 그대로 저장소 루트에 올리면 끝입니다.
 
 ```bash
@@ -61,7 +80,8 @@ git push -u origin main
 # GitHub → Settings → Pages → Source: Deploy from a branch → main / (root)
 ```
 
-배포 주소 예: `https://<계정>.github.io/<저장소>/`
+배포 주소: `https://g898598-cyber.github.io/shorts-studio/`
+(처음 배포 뒤 반영까지 1~2분 걸릴 수 있습니다. `gh api repos/g898598-cyber/shorts-studio/pages/builds/latest`로 상태 확인.)
 (별도 빌드·환경변수 없음. `index.html`을 더블클릭해도 대부분 기능이 동작합니다 — 클립보드만 https에서 더 편합니다.)
 
 ---
@@ -70,9 +90,11 @@ git push -u origin main
 
 ```
 shorts-studio/
-├── index.html          # 화면 전체 (STEP 1~5)
-├── styles.css          # 다크 네온 UI · 반응형(390px ~ 와이드)
+├── index.html          # 화면 전체 (STEP 1~5) + 입장 코드 잠금 마크업 · noindex
+├── lock.js             # 입장 코드(PIN) 잠금 — SHA-256 해시 비교 · 기억 · 재잠금 API
+├── styles.css          # 다크 네온 UI · 반응형(390px ~ 와이드) · 잠금 화면 스타일
 ├── app.js              # 번역 사전 · 대본 생성 · 캔버스 합성 · 녹화
+├── robots.txt          # 검색 수집 차단 (Disallow: /)
 ├── manifest.json       # PWA 설치 정보
 ├── assets/
 │   ├── icon.svg        # 앱 아이콘
@@ -82,6 +104,7 @@ shorts-studio/
 └── dev/                # 검수 자동화 (배포에는 없어도 됨)
     ├── qa-review.py     # PC/모바일 렌더·대본·사진·영상저장·썸네일 전수 검수
     ├── qa-edge.py       # 5장 제한·삭제·브랜드 변경·localStorage 등 경계 검수
+    ├── qa-lock.py       # 입장 코드 잠금 검수 (차단·오답·해제·기억·폴백·재잠금)
     └── fetch-browser-libs.py  # (이 환경 전용) 헤드리스 브라우저 의존 라이브러리 준비
 ```
 
@@ -102,6 +125,9 @@ shorts-studio/
 | 브랜드 변경 | CTA 문구·로고·설명문·해시태그까지 동시 반영 확인 |
 | 사진 5장 제한 / 삭제 / 순서 변경 / 비우기 | 정상 |
 | 클립보드 복사 | 검색어·설명문 복사 확인 |
+| **입장 코드 잠금** | 첫 방문 차단(뒤 화면 `visibility:hidden`·스크롤 0) · 오답 안내 · 올바른 코드 입력 후 정상 해제 · 새로고침 기억 · 새 세션 재잠금 · `crypto.subtle` 없는 환경 폴백 해제 모두 통과, 콘솔 오류 0건 |
+
+스크린샷(잠금): `shots/lock_screen.png`(PC) · `shots/lock_screen_mobile.png`(모바일) · `shots/lock_wrong.png`(오답) · `shots/lock_unlocked_studio.png`(해제 후)
 
 스크린샷: `shots/pc_studio.png`, `shots/mobile_studio.png` (그 외 `pc_hero` · `pc_script` · `pc_explorer` · `pc_export` · `mobile_top` · `pc_full`/`mobile_full`, 검수한 실제 영상 프레임 `export_frame.png`)
 

@@ -1,0 +1,3 @@
+# 검색엔진 수집 차단 — 비공개 테스트 빌드
+User-agent: *
+Disallow: /

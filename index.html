@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="pin-locked">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="googlebot" content="noindex, nofollow" />
 <title>쇼핑쇼츠 스튜디오 · 사진 한 장으로 15초 쇼츠</title>
 <meta name="description" content="상품 사진 1~5장만 넣으면 다국어 바이럴 검색어, 후킹→공감→해결→CTA 4단계 대본, 9:16 쇼츠 영상(.webm)과 고화질 썸네일 PNG까지 만드는 쇼핑쇼츠 제작 스튜디오." />
 <meta name="theme-color" content="#05070f" />
@@ -15,8 +17,30 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="styles.css" />
+<script src="lock.js"></script>
 </head>
 <body>
+
+<!-- ══════════ 입장 코드(PIN) 잠금 ══════════ -->
+<div class="pin-lock" id="pinLock" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <div class="pin-aura pin-aura-a" aria-hidden="true"></div>
+  <div class="pin-aura pin-aura-b" aria-hidden="true"></div>
+  <form class="pin-card" id="pinCard" novalidate>
+    <div class="pin-badge" aria-hidden="true">🔒</div>
+    <p class="pin-eyebrow">PRIVATE STUDIO · TEST BUILD</p>
+    <p class="pin-title" id="pinTitle">쇼핑쇼츠 스튜디오</p>
+    <p class="pin-sub">아직 공개 전인 작업실입니다.<br />입장 코드 4자리를 넣으면 열립니다.</p>
+    <div class="pin-field">
+      <input class="pin-input" id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*"
+             maxlength="4" autocomplete="off" autocapitalize="off" spellcheck="false"
+             enterkeyhint="go" aria-label="입장 코드 4자리" placeholder="••••" />
+    </div>
+    <p class="pin-error" id="pinError" role="alert" aria-live="polite"></p>
+    <button class="pin-btn" id="pinSubmit" type="submit">입장하기 <span aria-hidden="true">→</span></button>
+    <p class="pin-foot">🔒 비공개 테스트 · 검색에 노출되지 않습니다</p>
+  </form>
+</div>
+
 <div class="glow glow-a" aria-hidden="true"></div>
 <div class="glow glow-b" aria-hidden="true"></div>
 
