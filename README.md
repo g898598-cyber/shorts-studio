@@ -105,6 +105,7 @@ shorts-studio/
     ├── qa-review.py     # PC/모바일 렌더·대본·사진·영상저장·썸네일 전수 검수
     ├── qa-edge.py       # 5장 제한·삭제·브랜드 변경·localStorage 등 경계 검수
     ├── qa-lock.py       # 입장 코드 잠금 검수 (차단·오답·해제·기억·폴백·재잠금)
+    ├── qa-live.py       # 라이브(Pages) 검수 — HTTP 200·잠금·해제·모바일
     └── fetch-browser-libs.py  # (이 환경 전용) 헤드리스 브라우저 의존 라이브러리 준비
 ```
 
@@ -125,7 +126,10 @@ shorts-studio/
 | 브랜드 변경 | CTA 문구·로고·설명문·해시태그까지 동시 반영 확인 |
 | 사진 5장 제한 / 삭제 / 순서 변경 / 비우기 | 정상 |
 | 클립보드 복사 | 검색어·설명문 복사 확인 |
+| **라이브 배포** | `https://g898598-cyber.github.io/shorts-studio/` **HTTP 200** · index/lock.js/styles.css/app.js/manifest/robots/icon 모두 200 · 잠금 화면 표시 → 오답 거부 → 코드 입력 후 대본 생성까지 정상, 콘솔 오류 0건 |
 | **입장 코드 잠금** | 첫 방문 차단(뒤 화면 `visibility:hidden`·스크롤 0) · 오답 안내 · 올바른 코드 입력 후 정상 해제 · 새로고침 기억 · 새 세션 재잠금 · `crypto.subtle` 없는 환경 폴백 해제 모두 통과, 콘솔 오류 0건 |
+
+스크린샷(라이브): `shots/live_lock.png`(배포 주소 잠금 화면) · `shots/live_lock_mobile.png`(모바일) · `shots/live_unlocked.png`(해제 후)
 
 스크린샷(잠금): `shots/lock_screen.png`(PC) · `shots/lock_screen_mobile.png`(모바일) · `shots/lock_wrong.png`(오답) · `shots/lock_unlocked_studio.png`(해제 후)
 
