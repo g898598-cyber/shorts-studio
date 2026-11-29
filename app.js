@@ -537,7 +537,7 @@
         empathy: { on: '저만 불편했던 거 아니죠?', say: cat.pain },
         solve: { on: `${check1}만 보세요`, say: `${cat.benefit} 고를 때는 ${check}만 확인하세요.${reviewLine}` },
         cta: { on: cta, say: `가격과 후기는 ${brand} 링크에서 확인하세요. 오늘 가격 그대로일 때 담아 두세요.` },
-        thumb: ['이거 알고 나면', `${short} 못 돌아감`],
+        thumb: ['왜 이제 샀지', shorten(name, 11)],
         title: `${name}, 왜 이제 알았지 싶은 이유 #shorts`,
         tags: ['#반전꿀템']
       },
@@ -546,7 +546,7 @@
         empathy: { on: '사놓고 안 쓰는 템, 이제 그만', say: cat.pain },
         solve: { on: `${check1}, 이건 기본`, say: `${cat.benefit} 고를 때는 ${check}만 보면 됩니다.${reviewLine}` },
         cta: { on: cta, say: `프로필 링크 ${brand}에 정리해 뒀어요. 필요한 것만 골라 담으세요.` },
-        thumb: ['주부가 진짜 쓰는', short],
+        thumb: ['주부가 진짜 쓰는', shorten(name, 11)],
         title: `주부가 진짜 쓰는 ${name} #shorts`,
         tags: ['#주부일상', '#살림고수']
       },
@@ -555,7 +555,7 @@
         empathy: { on: '싼 게 다 좋은 건 아니죠', say: cat.pain },
         solve: { on: '가성비 체크 3가지', say: `${cat.benefit} 고를 때는 ${check}만 보세요.${reviewLine}` },
         cta: { on: cta, say: `링크에서 오늘 가격과 쿠폰 확인해 보세요. ${brand}에 정리해 뒀습니다.` },
-        thumb: ['같은 값이면', '이걸 사세요'],
+        thumb: ['같은 값이면', shorten(name, 11)],
         title: `${name} 가성비, 남는 결론 #shorts`,
         tags: ['#가성비템', '#가격비교']
       },
@@ -564,7 +564,7 @@
         empathy: { on: '필요할 때 없으면 제일 비싸요', say: cat.pain },
         solve: { on: '이번에 담아두세요', say: `${cat.benefit} 고를 때는 ${check}만 보세요.${reviewLine}` },
         cta: { on: cta, say: '오늘 가격은 링크에서 확인하세요. 재고와 쿠폰은 바뀔 수 있어요.' },
-        thumb: ['지나가면 후회', `${short} 특가`],
+        thumb: ['지나가면 후회', shorten(name, 11)],
         title: `${name} 지금 가격 확인하세요 #shorts`,
         tags: ['#특가정보', '#오늘의특가']
       }
@@ -1083,6 +1083,7 @@
       inp.type = 'text';
       inp.maxLength = 48;
       inp.placeholder = `${m.label} 자막 (${m.time})`;
+      inp.setAttribute('aria-label', `${m.label} 자막`);
       inp.dataset.stage = String(i);
       inp.value = state.studio.subs[i] || '';
       inp.addEventListener('input', () => {
@@ -1225,6 +1226,12 @@
       return;
     }
 
+    if (state.video) {
+      try { state.video.el.pause(); } catch (e) {}
+      URL.revokeObjectURL(state.video.url);
+      state.video = null;
+      toast('영상을 빼고 사진으로 바꿉니다');
+    }
     const room = MAX_PHOTOS - state.photos.length;
     if (room <= 0) { toast(`사진은 ${MAX_PHOTOS}장까지 넣을 수 있어요`); return; }
     const take = images.slice(0, room);
@@ -1350,6 +1357,14 @@
     }
     chunks = [];
     recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    recorder.onerror = () => {
+      st.exporting = false;
+      $('#exportProgress').hidden = true;
+      $('#exportBtn').disabled = false;
+      $('#exportBtn').textContent = '🎬 15초 영상 저장 (.webm)';
+      $('#exportNote').textContent = '녹화가 중단됐어요. 다시 시도해 주세요.';
+      toast('녹화가 중단됐어요. 다시 시도해 주세요');
+    };
     recorder.onstop = () => {
       const type = (recorder && recorder.mimeType) || mime || 'video/webm';
       const ext = type.includes('mp4') ? 'mp4' : 'webm';
@@ -1503,6 +1518,13 @@
     ['#ctaLink', '#ctaText', '#disclosure'].forEach(sel => {
       const el = $(sel);
       if (el) el.addEventListener('change', () => saveSettings());
+    });
+
+    const moreBtn = $('#presetMore');
+    if (moreBtn) moreBtn.addEventListener('click', () => {
+      const box = $('#presets');
+      const open = box.classList.toggle('expanded');
+      moreBtn.textContent = open ? '접기 ▴' : '상품 전체 보기 ▾';
     });
 
     $('#loadSsamdung').addEventListener('click', () => {

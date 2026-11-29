@@ -4,7 +4,9 @@ HERE=os.path.dirname(os.path.abspath(__file__))
 ROOT=os.path.dirname(HERE); PORT=8861
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
-h=socketserver.ThreadingTCPServer(('127.0.0.1',PORT), functools.partial(Q,directory=ROOT)); h.daemon_threads=True
+socketserver.ThreadingTCPServer.allow_reuse_address=True
+h=socketserver.ThreadingTCPServer(('127.0.0.1',0), functools.partial(Q,directory=ROOT)); h.daemon_threads=True
+PORT=h.server_address[1]
 threading.Thread(target=h.serve_forever,daemon=True).start()
 FIX=os.path.join(HERE,'fixtures')
 photos=[os.path.join(FIX,f'photo{i}.jpg') for i in (1,2,3)]

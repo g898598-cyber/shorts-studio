@@ -79,7 +79,10 @@ shorts-studio/
 │   ├── icon-192.png
 │   └── icon-512.png
 ├── shots/              # 검수 스크린샷 (pc_studio.png · mobile_studio.png 등)
-└── dev/                # 검수 자동화 스크립트 (배포에는 없어도 됨)
+└── dev/                # 검수 자동화 (배포에는 없어도 됨)
+    ├── qa-review.py     # PC/모바일 렌더·대본·사진·영상저장·썸네일 전수 검수
+    ├── qa-edge.py       # 5장 제한·삭제·브랜드 변경·localStorage 등 경계 검수
+    └── fetch-browser-libs.py  # (이 환경 전용) 헤드리스 브라우저 의존 라이브러리 준비
 ```
 
 ---
@@ -94,13 +97,13 @@ shorts-studio/
 | 다국어 변환 | `온데 끼우는 문풍지 → 开箱 门窗密封条 / draft strip / 隙間テープ` |
 | 플랫폼 링크 | 7곳 모두 실제 검색 URL 생성 (RedNote·Douyin은 중국어 쿼리) |
 | 사진 3장 미리보기 | 캔버스 1080×1920 렌더 확인 (빈 화면 대비 픽셀 변화 확인) |
-| 영상 저장 | **4.9MB / 1080×1920 / VP9 .webm** 생성, 프레임 추출 검수 완료 |
+| 영상 저장 | **4.6~5MB / 1080×1920 / VP9 .webm** 생성, 프레임 추출 검수 완료 |
 | 썸네일 저장 | **1080×1920 PNG** 저장 확인 |
 | 브랜드 변경 | CTA 문구·로고·설명문·해시태그까지 동시 반영 확인 |
 | 사진 5장 제한 / 삭제 / 순서 변경 / 비우기 | 정상 |
 | 클립보드 복사 | 검색어·설명문 복사 확인 |
 
-스크린샷: `shots/pc_studio.png`, `shots/mobile_studio.png` (그 외 `pc_hero` · `pc_script` · `pc_explorer` · `mobile_top`)
+스크린샷: `shots/pc_studio.png`, `shots/mobile_studio.png` (그 외 `pc_hero` · `pc_script` · `pc_explorer` · `pc_export` · `mobile_top` · `pc_full`/`mobile_full`, 검수한 실제 영상 프레임 `export_frame.png`)
 
 ---
 

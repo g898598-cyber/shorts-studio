@@ -8,8 +8,8 @@ from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-PORT = int(os.environ.get("PORT", "8821"))
-URL = f"http://127.0.0.1:{PORT}/index.html"
+PORT = 0
+URL = ""
 SHOTS = os.path.join(ROOT, "shots")
 FIX = os.path.join(HERE, "fixtures")
 
@@ -106,7 +106,9 @@ def main():
     os.makedirs(SHOTS, exist_ok=True)
     os.makedirs(FIX, exist_ok=True)
     httpd = serve()
-    print(f"serving {ROOT} on {PORT}")
+    global URL
+    URL = f"http://127.0.0.1:{httpd.server_address[1]}/index.html"
+    print(f"serving {ROOT} on {httpd.server_address[1]}")
     R = {}
     with sync_playwright() as pw:
         browser = pw.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
@@ -164,7 +166,8 @@ def main():
             R["clipboard"] = "err:" + str(e)[:50]
 
         page.evaluate("window.scrollTo(0,0)")
-        page.wait_for_timeout(250)
+        page.wait_for_timeout(2600)
+        page.add_style_tag(content=".toast{display:none!important}")
         page.screenshot(path=os.path.join(SHOTS, "pc_hero.png"))
         page.locator("#step2 .card").screenshot(path=os.path.join(SHOTS, "pc_explorer.png"))
         page.locator("#scriptCard").screenshot(path=os.path.join(SHOTS, "pc_script.png"))
@@ -181,13 +184,15 @@ def main():
 
         page.evaluate("document.getElementById('step4').scrollIntoView({behavior:'auto'})")
         page.wait_for_timeout(700)
-        page.locator(".card.studio").screenshot(path=os.path.join(SHOTS, "pc_studio_card.png"))
+        page.evaluate("document.querySelector('.topbar').style.visibility='hidden'")
+        page.locator(".card.studio").screenshot(path=os.path.join(SHOTS, "pc_studio.png"))
+        page.evaluate("document.querySelector('.topbar').style.visibility=''")
         page.click("#playBtn")
         page.wait_for_timeout(1800)
         R["play_label_mid"] = page.text_content("#playBtn")
         R["time_mid"] = page.text_content("#timeLabel")
         R["canvas_mid"] = sig(page)
-        page.screenshot(path=os.path.join(SHOTS, "pc_studio.png"))
+        page.screenshot(path=os.path.join(SHOTS, "pc_studio_view.png"))
         page.wait_for_timeout(1500)
         page.click("#playBtn") if page.text_content("#playBtn").startswith("❚") else None
         page.wait_for_timeout(300)
@@ -243,12 +248,16 @@ def main():
         mp.click("#generateBtn")
         mp.wait_for_timeout(500)
         R["mobile_title"] = mp.text_content("#outTitle")
+        mp.add_style_tag(content=".toast{display:none!important}")
         mp.screenshot(path=os.path.join(SHOTS, "mobile_top.png"))
         mp.set_input_files("#fileInput", [photos[0], photos[1]])
         mp.wait_for_timeout(1000)
-        mp.evaluate("document.getElementById('step4').scrollIntoView({behavior:'auto'})")
-        mp.wait_for_timeout(900)
+        mp.evaluate("document.querySelector('.card.studio').scrollIntoView({behavior:'auto', block:'start'})")
+        mp.wait_for_timeout(2600)
+        mp.evaluate("document.querySelector('.topbar').style.visibility='hidden'")
+        mp.wait_for_timeout(200)
         mp.screenshot(path=os.path.join(SHOTS, "mobile_studio.png"))
+        mp.evaluate("document.querySelector('.topbar').style.visibility=''")
         mp.screenshot(path=os.path.join(SHOTS, "mobile_full.png"), full_page=True)
         R["console_errors_mobile"] = merr
         R["page_errors_mobile"] = mperr

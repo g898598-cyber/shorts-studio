@@ -100,7 +100,7 @@
           </label>
           <label class="set wide">
             <span class="set-label">리뷰에서 본 진짜 한 줄 <span class="opt">선택</span></span>
-            <input id="reviewLine" type="text" placeholder="예: 목이 아침에 덜 뻐근해요 — 실제 후기에서 본 문장만" />
+            <input id="reviewLine" type="text" placeholder="예: 목이 아침에 덜 뻐근해요" />
           </label>
         </div>
         <p class="hint">다른 스토어·다른 사람이 쓸 때는 이 네 칸만 바꾸면 됩니다. 값은 이 브라우저에 저장됩니다.</p>
@@ -119,6 +119,7 @@
           <h2>인기상품 프리셋 <span class="block-sub">쌈둥하우스 인포크링크 등록 상품 · 누르면 바로 생성</span></h2>
         </div>
         <div class="presets" id="presets" role="list"></div>
+        <button class="preset-more" id="presetMore" type="button">상품 전체 보기 ▾</button>
       </div>
     </div>
   </section>
@@ -134,20 +135,20 @@
     <div class="card">
       <div class="kw-grid">
         <div class="kw">
-          <div class="kw-top"><span class="flag">🇰🇷</span><span class="kw-name">한국어</span><button class="icon-btn" data-copy-kw="ko" type="button" title="복사">⧉</button></div>
+          <div class="kw-top"><span class="flag">KR</span><span class="kw-name">한국어</span><button class="icon-btn" data-copy-kw="ko" type="button" title="복사">⧉</button></div>
           <p class="kw-text" id="kwKo">상품명을 넣으면 여기에 표시됩니다</p>
         </div>
         <div class="kw zh">
-          <div class="kw-top"><span class="flag">🇨🇳</span><span class="kw-name">중국어 <small>샤오홍슈·도우인</small></span><button class="icon-btn" data-copy-kw="zh" type="button" title="복사">⧉</button></div>
+          <div class="kw-top"><span class="flag">CN</span><span class="kw-name">중국어 <small>샤오홍슈·도우인</small></span><button class="icon-btn" data-copy-kw="zh" type="button" title="복사">⧉</button></div>
           <p class="kw-text" id="kwZh">—</p>
           <div class="kw-alt" id="kwZhAlt"></div>
         </div>
         <div class="kw en">
-          <div class="kw-top"><span class="flag">🇺🇸</span><span class="kw-name">English <small>TikTok·YouTube·Threads</small></span><button class="icon-btn" data-copy-kw="en" type="button" title="복사">⧉</button></div>
+          <div class="kw-top"><span class="flag">EN</span><span class="kw-name">English <small>TikTok·YouTube·Threads</small></span><button class="icon-btn" data-copy-kw="en" type="button" title="복사">⧉</button></div>
           <p class="kw-text" id="kwEn">—</p>
         </div>
         <div class="kw ja">
-          <div class="kw-top"><span class="flag">🇯🇵</span><span class="kw-name">日本語 <small>참고용</small></span><button class="icon-btn" data-copy-kw="ja" type="button" title="복사">⧉</button></div>
+          <div class="kw-top"><span class="flag">JP</span><span class="kw-name">日本語 <small>참고용</small></span><button class="icon-btn" data-copy-kw="ja" type="button" title="복사">⧉</button></div>
           <p class="kw-text" id="kwJa">—</p>
         </div>
       </div>
